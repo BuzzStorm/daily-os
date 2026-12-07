@@ -359,23 +359,6 @@
   .btn.o-go svg { width: 12px; height: 12px; }
   .btn.o-go svg path { stroke-dasharray: none; }
 
-  /* ── CAPACITY CARD ── */
-  .capc { padding: 14px 18px 16px; margin-bottom: 16px; }
-  .cap-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
-  .cap-top b { font: 500 15px var(--mono); color: var(--text); }
-  .cap-top .right { margin-left: auto; }
-  .cap-top .right.over { color: var(--warn); }
-  .cap-top .right.ok { color: var(--done); }
-  .capbar { display: flex; height: 12px; border-radius: 6px; gap: 3px; padding: 2px; background: var(--s2); box-shadow: inset 0 1px 2px rgba(0,0,0,.25); overflow: hidden; }
-  .capbar i { display: block; height: 100%; border-radius: 4px; transition: width .5s var(--ease); }
-  .capbar .b { background: var(--biz); }
-  .capbar .l { background: var(--life); }
-  .capbar .over { background: repeating-linear-gradient(45deg, var(--warn) 0 4px, transparent 4px 8px); }
-  .cap-legend { display: flex; gap: 6px 16px; margin-top: 9px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
-  .cap-legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .cap-legend i { width: 8px; height: 8px; border-radius: 2px; }
-  .cap-legend .short { margin-left: auto; color: var(--warn); }
-
   /* ── DAY COLUMNS: Business | Life ── */
   .day-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
   .day-cols.one { grid-template-columns: minmax(0, 1fr); }
@@ -443,7 +426,7 @@
   .t-text.done { color: var(--faint); }
   .row.done { padding-top: 6px; padding-bottom: 6px; }
   .row.done .t-text { font-size: 13.5px; }
-  .row.done .tm, .row.done .t-bullets, .row.done .dur { opacity: .6; }
+  .row.done .tm, .row.done .t-bullets { opacity: .6; }
   .t-bullets { margin-top: 3px; }
   .t-bullet { font-size: 12.5px; color: var(--text2); line-height: 1.5; display: flex; align-items: baseline; gap: 7px; }
   .t-bullet::before { content: ''; width: 3px; height: 3px; border-radius: 50%; background: var(--faint); flex-shrink: 0; transform: translateY(-2px); }
@@ -458,7 +441,6 @@
   .chip.carry { color: var(--warn); background: var(--warn-bg); }
   .chip.daily { color: var(--biz); background: var(--biz-bg); }
   .row.pin { background: var(--biz-bg); }
-  .dur { font: 500 11.5px var(--mono); color: var(--faint); flex: none; min-width: 30px; text-align: right; }
 
   /* Row actions: edit · move · remove — hover-reveal */
   .r-acts {
@@ -586,12 +568,11 @@
   .qa-inp:focus { box-shadow: inset 0 0 0 1px var(--border2), 0 0 0 4px color-mix(in srgb, var(--biz) 10%, transparent); }
   .qa-inp:focus-visible { outline: none; }
   .qa-inp::placeholder { color: var(--faint); }
-  .qa-sel, .qa-num {
+  .qa-sel {
     background: var(--s2); border: 0; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--border);
     padding: 8px 9px; font-size: 13px; color: var(--text); outline: none;
   }
   .qa-sel { flex: 1; min-width: 0; }
-  .qa-num { width: 64px; font-family: var(--mono); font-size: 12px; }
   .qa-btn {
     background: var(--text); color: var(--bg); border: 0; border-radius: 10px;
     padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
@@ -619,8 +600,8 @@
   .modal-eyebrow { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 14px; letter-spacing: -.01em; }
 
   /* Modals are built by app code with inline styles — re-skin them here. */
-  #task-edit-modal, #ev-edit-modal, #syncSetupOverlay { backdrop-filter: blur(6px) saturate(.9); -webkit-backdrop-filter: blur(6px) saturate(.9); }
-  #task-edit-modal > div, #ev-edit-modal > div, #syncSetupOverlay > div {
+  #task-edit-modal, #ev-edit-modal, #syncSetupOverlay, #cat-edit-modal { backdrop-filter: blur(6px) saturate(.9); -webkit-backdrop-filter: blur(6px) saturate(.9); }
+  #task-edit-modal > div, #ev-edit-modal > div, #syncSetupOverlay > div, #cat-edit-modal > div {
     background: var(--s1) !important; border: 0 !important; border-radius: 18px !important;
     box-shadow: var(--ring), var(--pop); padding: 22px 24px !important;
     animation: sheetIn .22s var(--out);
@@ -681,7 +662,6 @@
   @media (hover: none) {
     .r-acts { position: static; transform: none; opacity: 1; pointer-events: auto; background: none; box-shadow: none; padding: 0; gap: 0; }
     .r-acts button { width: 30px; height: 32px; color: var(--faint); }
-    .row .dur { display: none; }
     .sd-grip { display: none; }
     .row:hover { background: transparent; }
   }
@@ -701,6 +681,77 @@
   }
   @media (min-width: 960px) and (max-width: 1099px) { .day-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .day-cols.one { grid-template-columns: minmax(0, 1fr); } }
 
+  /* ── IDEAS (view: main area swaps the day for the ideas list) ── */
+  .app.view-ideas .top, .app.view-ideas .week { display: none; }
+  .nav-ideas { margin-top: 6px; }
+  .nav-ideas svg { width: 17px; height: 17px; flex: none; }
+  .ideas-btn { display: none; }
+  .ideas { max-width: 760px; }
+  .ideas-h { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 18px; }
+  .ideas-h h1 { font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+  .ideas-h .n { font: 500 13px var(--mono); color: var(--faint); }
+  .ideas-h .hdr-link { margin-left: auto; }
+  .idea-new { padding: 4px; margin-bottom: 16px; }
+  .idea-new:focus-within { box-shadow: var(--ring), var(--shadow), 0 0 0 4px color-mix(in srgb, var(--biz) 10%, transparent); }
+  .idea-inp {
+    display: block; width: 100%; min-height: 96px; resize: vertical; background: transparent; border: 0; outline: none;
+    padding: 12px 14px; font-size: 15px; line-height: 1.55; color: var(--text);
+  }
+  .idea-inp::placeholder { color: var(--faint); }
+  .idea-inp:focus-visible { outline: none; }
+  .idea-hint { font-size: 12px; color: var(--faint); padding: 0 14px 8px; }
+  .idea-tools { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .idea-tools .qa-inp { max-width: 280px; padding: 7px 11px; font-size: 13px; }
+  .idea-list { display: flex; flex-direction: column; gap: 10px; }
+  .idea { padding: 14px 16px 10px; }
+  .idea-txt { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14.5px; line-height: 1.55; color: var(--text); }
+  .idea-foot { display: flex; align-items: center; gap: 8px; margin-top: 6px; min-height: 28px; }
+  .idea-at { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--faint); }
+  .idea-at svg { width: 12px; height: 12px; }
+  .idea.pinned .idea-at { color: var(--biz); }
+  .idea-acts { margin-left: auto; display: flex; gap: 2px; opacity: 0; transition: opacity .12s; }
+  .idea:hover .idea-acts, .idea:focus-within .idea-acts { opacity: 1; }
+  .idea-acts button { width: 28px; height: 28px; border-radius: 7px; color: var(--muted); display: grid; place-items: center; transition: background-color .12s, color .12s; }
+  .idea-acts button svg { width: 14px; height: 14px; }
+  .idea-acts button:hover { background: var(--s3); color: var(--text); }
+  .idea-acts button.on { color: var(--biz); }
+  .idea-acts .a-rm:hover { color: var(--danger); }
+  .idea.editing { padding: 4px; }
+  .idea-edit-acts { display: flex; justify-content: flex-end; gap: 6px; padding: 0 10px 10px; }
+  .idea-empty { padding: 14px 4px; color: var(--faint); font-size: 13.5px; }
+  @media (hover: none) { .idea-acts { opacity: 1; } }
+
+  /* ── CATEGORY EDITOR (modal) ── */
+  .nav-sec-r { display: inline-flex; gap: 2px; }
+  #cat-edit-modal > div { width: 540px; max-width: calc(100vw - 32px); max-height: calc(100vh - 48px); overflow-y: auto; }
+  .ce-sub { font-size: 12.5px; color: var(--muted); margin: -8px 0 14px; }
+  .ce-list { display: flex; flex-direction: column; gap: 8px; }
+  .ce-row {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ord name seg" "ord sw hide";
+    gap: 8px 10px; align-items: center; padding: 10px 12px 10px 8px; border-radius: 12px;
+    background: var(--s2); box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .ce-row.off .ce-name, .ce-row.off .ce-sw, .ce-row.off .ce-seg { opacity: .5; }
+  .ce-row.drop { box-shadow: inset 0 0 0 1px var(--border2), 0 -2px 0 var(--biz); }
+  .ce-ord { grid-area: ord; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .ce-grip { color: var(--faint); cursor: grab; padding: 2px 4px; display: block; }
+  .ce-grip svg { width: 8px; height: 14px; display: block; }
+  .ce-ord button { width: 22px; height: 18px; border-radius: 5px; color: var(--muted); display: grid; place-items: center; }
+  .ce-ord button:hover { background: var(--s3); color: var(--text); }
+  .ce-ord button svg { width: 12px; height: 12px; }
+  .ce-ord button:disabled { opacity: .25; cursor: default; background: none; }
+  .ce-name { grid-area: name; padding: 7px 10px; font-size: 14px; background: var(--s1); }
+  .ce-seg { grid-area: seg; display: inline-flex; padding: 2px; border-radius: 9px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--border); }
+  .ce-seg button { padding: 5px 10px; border-radius: 7px; font-size: 12.5px; color: var(--muted); }
+  .ce-seg button.on { background: var(--s3); color: var(--text); }
+  .ce-sw { grid-area: sw; display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .ce-sw button { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+  .ce-sw button.on { box-shadow: 0 0 0 2px var(--s2), 0 0 0 4px var(--text2); }
+  .ce-hide { grid-area: hide; display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); cursor: pointer; justify-self: end; }
+  .ce-add { margin-top: 10px; font-size: 13px; color: var(--text2); padding: 8px 10px; border-radius: 9px; }
+  .ce-add:hover { background: var(--hover); color: var(--text); }
+  .ce-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
   /* ── PHONE (≤820): compact top bar, one column, Coming up below ── */
   @media (max-width: 820px) {
     .app, .app.rail-off { grid-template-columns: minmax(0, 1fr); grid-template-areas: "nav" "mid" "rail"; }
@@ -716,6 +767,11 @@
     .nav-foot { margin: 0; padding: 0; flex-direction: row; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .cmd-btn { width: 34px; height: 30px; padding: 0; justify-content: center; border-radius: 9px; }
     .cmd-btn .cmd-l, .cmd-btn kbd { display: none; }
+    .ideas-btn { display: flex; }
+    .ideas-btn.on { color: var(--text); background: var(--s3); }
+    .ideas-h h1 { font-size: 24px; }
+    .ce-row { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ord name" "ord seg" "ord sw" "ord hide"; }
+    .ce-seg, .ce-hide { justify-self: start; }
     .sync { flex: none; max-width: 110px; }
     .data-menu { bottom: auto; top: 36px; right: 0; }
     .theme { font-size: 12px; }
@@ -733,8 +789,6 @@
     .o-top .o-k { display: none; }
     .o-top .o-cat { white-space: nowrap; }
     .btn.o-go { margin-left: 0; }
-    .capc { padding: 13px 16px 14px; }
-    .cap-legend .short { margin-left: 0; }
     .day-cols { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .list { padding: 2px 4px 8px; }
     .row { padding: 10px 8px; gap: 10px; }
@@ -771,11 +825,17 @@
         <span class="nav-arr"><button type="button" onclick="changeWeek(-1)" title="Previous week (&larr;)">&lsaquo;</button><button type="button" onclick="changeWeek(1)" title="Next week (&rarr;)">&rsaquo;</button></span>
       </div>
       <div id="navWeek"></div>
-      <div class="nav-sec"><span>Categories</span><button type="button" class="nav-clear" id="navCatClear" onclick="setCatFilter(null)" hidden>Show all</button></div>
+      <a class="nav-it nav-ideas" id="navIdeas" onclick="openIdeas()" title="Ideas (I)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>Ideas<span class="k" id="navIdeasK"></span>
+      </a>
+      <div class="nav-sec"><span>Categories</span><span class="nav-sec-r"><button type="button" class="nav-clear" id="navCatClear" onclick="setCatFilter(null)" hidden>Show all</button><button type="button" class="nav-clear" onclick="openCatEditor()" title="Rename, recolour, hide or add categories">Edit</button></span></div>
       <div id="navCats"></div>
     </div>
 
     <div class="nav-foot">
+      <button class="cmd-btn ideas-btn" type="button" onclick="toggleIdeas()" id="ideasBtn" title="Ideas (I)" aria-label="Ideas">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>
+      </button>
       <button class="cmd-btn" type="button" onclick="toggleSbSearch()" id="sbSearchBtn" title="Search (/)">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="cmd-l">Search</span><kbd>/</kbd>
       </button>
@@ -788,6 +848,7 @@
           <span id="syncDot" title="Sync status"></span>
           <div class="data-menu" id="dataMenu" style="display:none;">
             <div class="data-item" id="syncMenuItem" onclick="event.stopPropagation();openSyncSetup()">Sync: off</div>
+            <div class="data-item" onclick="event.stopPropagation();document.getElementById('dataMenu').style.display='none';openCatEditor()">Edit categories</div>
             <div class="data-item" onclick="event.stopPropagation();exportData()">Export backup</div>
             <div class="data-item" onclick="event.stopPropagation();document.getElementById('importFile').click()">Import</div>
             <div class="data-item danger" onclick="event.stopPropagation();resetData()">Reset all data</div>
@@ -1086,6 +1147,9 @@ if (!S.skips) S.skips = {};
 if (!S.carryDismissed) S.carryDismissed = {};
 if (!S.carryTicked) S.carryTicked = {}; // { taskId: 'YYYY-MM-DD' } — day a carry row was ticked (stays visible that day)
 if (!S.deletedSeeds) S.deletedSeeds = {}; // { eventText: true } — seeded events the user deleted; seeders must not re-add
+if (!Array.isArray(S.ideas)) S.ideas = [];   // [{ id, text, at:'YYYY-MM-DDTHH:MM', pinned }] — v2 Ideas
+if (!S.catCfg || typeof S.catCfg !== 'object') S.catCfg = {};   // { catId: { name, col:'biz'|'life', hidden, color } } — v2 display only
+if (!Array.isArray(S.catOrder)) S.catOrder = [];   // nav order of category ids — v2 display only
 // pinnedCountdowns: [{ eventId, pinnedAt (YYYY-MM-DD) }] — events shown as countdown hero cards
 // recurring: [{ id, text, cat, dur, dayOfWeek (0=Sun,6=Sat), notes }]
 // Gym days — configurable, stored in state
@@ -1258,6 +1322,9 @@ function importData(event) {
       // backup can't leave rmEvent/toggle writing to undefined.
       if (!S.deletedSeeds) S.deletedSeeds = {};
       if (!S.carryTicked) S.carryTicked = {};
+      if (!Array.isArray(S.ideas)) S.ideas = [];   // [{ id, text, at:'YYYY-MM-DDTHH:MM', pinned }] — v2 Ideas
+      if (!S.catCfg || typeof S.catCfg !== 'object') S.catCfg = {};   // { catId: { name, col:'biz'|'life', hidden, color } } — v2 display only
+      if (!Array.isArray(S.catOrder)) S.catOrder = [];   // nav order of category ids — v2 display only
       save();
       render();
       showPa('Data imported successfully from backup.');
@@ -2036,7 +2103,7 @@ function addTaskFromText(text, opts = {}) {
     S.recurring.push({ id: recId, text: cleanText || text, cat, dur, dayOfWeek: dow });
     save();
     const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-    showPa(`Recurring task added: "${cleanText||text}" every ${dayNames[dow]}. ${dur}min.`);
+    showPa(`Recurring task added: "${cleanText||text}" every ${dayNames[dow]}.`);
     render();
     return { kind: 'recurring', id: recId };
   }
@@ -2086,7 +2153,7 @@ function addTaskFromText(text, opts = {}) {
     S.weekly.push({ id: wkId, text: cleanText, cat, dur, day: bestWkDay, done: false });
     save();
     const dayLbl = fmtDate(new Date(bestWkDay+'T12:00:00'), {weekday:'long'});
-    showPaWithMove(wkId, `Added "${cleanText}" to weekly list on ${dayLbl}. ${dur}min.`);
+    showPaWithMove(wkId, `Added "${cleanText}" to weekly list on ${dayLbl}.`);
     render();
     return { kind: 'weekly', id: wkId, day: bestWkDay };
   }
@@ -2125,7 +2192,8 @@ function addTaskFromText(text, opts = {}) {
 function listQuickAdd(zone, inp) {
   const text = inp.value.trim();
   if (!text) return;
-  const res = addTaskFromText(text, { zone });
+  const cat = v2AddCat(text, zone);
+  const res = addTaskFromText(text, cat ? { zone, cat } : { zone });
   if (!res) return;
   // Refocus synchronously, still inside the Enter keypress, so a phone keeps
   // its keyboard open for the next task (a delayed focus() lets it close).
@@ -2202,8 +2270,12 @@ function editTask(type, bid, tid) {
   const existing = document.getElementById('task-edit-modal');
   if (existing) existing.remove();
 
-  const catOpts = Object.entries(CAT_LABEL).map(([k,v]) =>
-    `<option value="${k}" ${k===task.cat?'selected':''}>${v}</option>`
+  // Visible categories with their configured names, plus the task's own cat
+  // (even if hidden or not in the list) so saving never silently recategorises.
+  const catIds = visibleCats();
+  if (task.cat && !catIds.includes(task.cat)) catIds.push(task.cat);
+  const catOpts = catIds.map(k =>
+    `<option value="${k}" ${k===task.cat?'selected':''}>${v2Esc(catName(k))}</option>`
   ).join('');
 
   const modal = document.createElement('div');
@@ -2217,8 +2289,7 @@ function editTask(type, bid, tid) {
         <textarea id="te-notes" class="qa-inp" rows="3" placeholder="Bullet notes (one per line)..." style="resize:vertical;min-height:56px;font-size:12px;">${(task.notes||'').replace(/</g,'&lt;')}</textarea>
         <div style="display:flex;gap:6px;">
           <select id="te-cat" class="qa-sel" style="flex:1;">${catOpts}</select>
-          <input id="te-dur" class="qa-num" type="number" value="${task.dur||30}" min="5" max="480" step="5">
-          <span style="font-size:10px;color:var(--muted);line-height:30px;">min</span>
+          <input id="te-dur" type="hidden" value="${task.dur||30}">
         </div>
         ${type==='rec'?`<div style="display:flex;gap:6px;align-items:center;">
           <span style="font-size:11px;color:var(--muted);">Repeats every</span>
@@ -2779,19 +2850,53 @@ var V2_ICO = {
   pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5M8 3h8l-1 6 3 4H6l3-4z"/></svg>',
   bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg>',
 };
-var V2_CATS = [['liquidbiz', 'Liquid Biz'], ['privatelabel', 'Private Label'], ['admin', 'Admin'], ['life', 'Life']];
+// ── CATEGORIES ──
+// Display config lives in S.catCfg { id: { name, col, hidden, color } } and
+// S.catOrder [ids]. Missing config = the built-in defaults. Task cat ids are
+// never renamed; a category's name/colour/column is looked up here.
+var V2_CAT_BASE = ['liquidbiz', 'privatelabel', 'admin', 'life'];
+var V2_SWATCHES = ['#4fb3a3', '#5b9bd5', '#9b8cf2', '#e08fb6', '#d9645b', '#e0a458', '#7cb37a', '#8c98b8'];
+function v2Esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function catCfgOf(id) { return (id && S.catCfg && S.catCfg[id]) || {}; }
+function catKnown(id) { return !!(id && (CAT_NAME[id] || (S.catCfg && S.catCfg[id]))); }
+function catName(id) { return catCfgOf(id).name || CAT_NAME[id] || id || ''; }
+function catColor(id) {
+  const c = catCfgOf(id).color;
+  if (c && /^#[0-9a-f]{3,8}$/i.test(c)) return c;
+  return CAT_NAME[id] ? `var(--c-${id})` : 'var(--faint)';
+}
+// Which day column a category belongs to. Unconfigured: life/evening/break/
+// untagged → life (the add path defaults to life); everything else business.
+function catCol(id) {
+  const c = catCfgOf(id).col;
+  if (c === 'biz' || c === 'life') return c;
+  return (!id || id === 'life' || id === 'evening' || id === 'break') ? 'life' : 'biz';
+}
+function isCatHidden(id) { return !!catCfgOf(id).hidden; }
+function allCats() {
+  const known = [...V2_CAT_BASE, ...Object.keys(S.catCfg || {})];
+  const set = new Set(known);
+  const out = [];
+  for (const id of (S.catOrder || [])) if (set.has(id) && !out.includes(id)) out.push(id);
+  for (const id of known) if (!out.includes(id)) out.push(id);
+  return out;
+}
+function visibleCats() { return allCats().filter(id => !isCatHidden(id)); }
+// Default category for a column: the first visible one in that column.
+function firstCatIn(col) {
+  return visibleCats().find(id => catCol(id) === col) || (col === 'biz' ? 'liquidbiz' : 'life');
+}
+// Add-path fallback: if the auto-detected category is hidden, use the first
+// visible category of the same column. undefined = let the add path decide.
+function v2AddCat(text, zone) {
+  const d = detectCat(text) || (zone === 'parking' ? 'privatelabel' : 'life');
+  return isCatHidden(d) ? firstCatIn(catCol(d)) : undefined;
+}
 
-// Which day column a task sits in. Life = life (and untagged/evening/break,
-// which the add path defaults to life); everything else is Business.
-function colOf(t) {
-  const c = t && t.cat;
-  return (!c || c === 'life' || c === 'evening' || c === 'break') ? 'life' : 'biz';
-}
-function fmtMins(m) {
-  m = Math.max(0, Math.round(m || 0));
-  const h = Math.floor(m / 60), r = m % 60;
-  return h ? (r ? `${h}h ${r}m` : `${h}h`) : `${r}m`;
-}
+// Which day column a task sits in.
+function colOf(t) { return catCol(t && t.cat); }
 function isoWeek(d) {
   const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
   const dn = x.getUTCDay() || 7;
@@ -2802,8 +2907,264 @@ function isoWeek(d) {
 
 // Nav category filter — a view setting only (render, never save).
 function setCatFilter(cat) {
-  _catFilter = (cat && _catFilter !== cat) ? cat : null;
+  _catFilter = (cat && (_catFilter !== cat || _view === 'ideas')) ? cat : null;
+  _view = 'day';
   render();
+}
+
+// ── IDEAS ──
+// S.ideas = [{ id:'idea…', text, at:'YYYY-MM-DDTHH:MM' (local), pinned }].
+// _view swaps the main area between the day and the ideas list (view-only).
+var _view = 'day';       // 'day' | 'ideas'
+var _ideaQ = '';         // search filter
+var _ideaNew = '';       // unsent draft in the top box (survives re-renders)
+var _ideaEdit = null;    // id being edited inline
+var _ideaDraft = '';     // its draft text
+
+function openIdeas() {
+  _view = 'ideas';
+  _ideaEdit = null;
+  render();
+  document.getElementById('ideaInp')?.focus();
+}
+function toggleIdeas() { if (_view === 'ideas') goThisWeek(); else openIdeas(); }
+
+function ideaStamp() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function ideaWhen(at) {
+  const t = new Date(at);
+  if (!at || isNaN(t)) return '';
+  const mins = Math.round((Date.now() - t) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins}m ago`;
+  const a = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  const n = new Date(); const b = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  const days = Math.round((b - a) / 86400000);
+  if (days <= 0) return `${Math.floor(mins / 60)}h ago`;
+  if (days === 1) return 'yesterday';
+  if (days < 7) return `${days}d ago`;
+  return fmtDate(t, t.getFullYear() === n.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
+}
+// Escaped text with URLs as links (same "site.com/path ↗" look as task notes).
+function ideaHtml(text) {
+  return v2Esc(text).replace(/https?:\/\/[^\s<]*[^\s<.,;:!?)\]]/gi, u => noteLine(u));
+}
+
+function ideaCard(i) {
+  if (_ideaEdit === i.id) {
+    return `<div class="card idea editing" data-id="${i.id}">
+      <textarea id="ideaEditInp" class="idea-inp" rows="3" oninput="_ideaDraft=this.value" onkeydown="ideaEditKey(event,'${i.id}')">${v2Esc(_ideaDraft)}</textarea>
+      <div class="idea-edit-acts"><button type="button" class="ae-btn" onclick="cancelIdeaEdit()">Cancel</button><button type="button" class="qa-btn" onclick="saveIdeaEdit('${i.id}')">Save</button></div>
+    </div>`;
+  }
+  return `<div class="card idea${i.pinned ? ' pinned' : ''}" data-id="${i.id}">
+    <div class="idea-txt">${ideaHtml(i.text)}</div>
+    <div class="idea-foot">
+      <span class="idea-at" title="${v2Esc((i.at || '').replace('T', ' '))}">${i.pinned ? V2_ICO.pin + 'Pinned · ' : ''}${ideaWhen(i.at)}</span>
+      <div class="idea-acts">
+        <button type="button" class="${i.pinned ? 'on' : ''}" title="${i.pinned ? 'Unpin' : 'Pin to top'}" aria-label="${i.pinned ? 'Unpin' : 'Pin'}" onclick="togglePinIdea('${i.id}')">${V2_ICO.pin}</button>
+        <button type="button" title="Edit" aria-label="Edit" onclick="editIdea('${i.id}')">${V2_ICO.edit}</button>
+        <button type="button" title="Turn into a task for today" aria-label="Turn into task" onclick="ideaToTask('${i.id}')">${V2_ICO.move}</button>
+        <button type="button" class="a-rm" title="Delete" aria-label="Delete" onclick="deleteIdea('${i.id}')">${V2_ICO.x}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function ideaListHtml() {
+  const all = S.ideas || [];
+  if (!all.length) return `<div class="idea-empty">No ideas yet. Type one above and press Enter.</div>`;
+  const q = _ideaQ.trim().toLowerCase();
+  const list = all.map((x, n) => [x, n])
+    .filter(([x]) => !q || (x.text || '').toLowerCase().includes(q))
+    .sort(([a, an], [b, bn]) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.at || '').localeCompare(a.at || '') || bn - an)
+    .map(([x]) => x);
+  if (!list.length) return `<div class="idea-empty">Nothing matches &ldquo;${v2Esc(_ideaQ.trim())}&rdquo;.</div>`;
+  return `<div class="idea-list">${list.map(ideaCard).join('')}</div>`;
+}
+// Paint the Ideas view. Keeps the typing box / search / inline edit focus and
+// caret across re-renders (sync pulls re-render every few seconds).
+function renderIdeasInto(el) {
+  const ae = document.activeElement;
+  const keep = ae && el.contains(ae) && ae.id ? { id: ae.id, a: ae.selectionStart, b: ae.selectionEnd } : null;
+  const n = (S.ideas || []).length;
+  el.innerHTML = `<section class="ideas">
+    <div class="ideas-h"><h1>Ideas</h1><span class="n">${n || ''}</span><button type="button" class="hdr-link" onclick="goThisWeek()">Back to today</button></div>
+    <div class="card idea-new">
+      <textarea id="ideaInp" class="idea-inp" rows="3" placeholder="Drop an idea&hellip;" oninput="_ideaNew=this.value" onkeydown="ideaKey(event)">${v2Esc(_ideaNew)}</textarea>
+      <div class="idea-hint">Enter to save &middot; Shift+Enter for a new line</div>
+    </div>
+    ${n ? `<div class="idea-tools"><input id="ideaSearch" class="qa-inp" type="search" placeholder="Search ideas&hellip;" value="${v2Esc(_ideaQ)}" oninput="_ideaQ=this.value;document.getElementById('ideaList').innerHTML=ideaListHtml()"></div>` : ''}
+    <div id="ideaList">${ideaListHtml()}</div>
+  </section>`;
+  document.title = 'Ideas · Daily OS';
+  if (keep) {
+    const f = document.getElementById(keep.id);
+    if (f) { f.focus(); try { f.setSelectionRange(keep.a, keep.b); } catch (e) {} }
+  }
+}
+
+function ideaKey(e) {
+  e.stopPropagation();
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); addIdea(); }
+  else if (e.key === 'Escape') e.target.blur();
+}
+function addIdea() {
+  const inp = document.getElementById('ideaInp');
+  const text = (inp ? inp.value : _ideaNew).trim();
+  if (!text) return;
+  S.ideas.push({ id: 'idea' + uid(), text, at: ideaStamp(), pinned: false });
+  _ideaNew = '';
+  save(); render();
+  document.getElementById('ideaInp')?.focus();
+}
+function findIdea(id) { return (S.ideas || []).find(x => x.id === id); }
+function togglePinIdea(id) {
+  const i = findIdea(id); if (!i) return;
+  i.pinned = !i.pinned;
+  save(); render();
+}
+function editIdea(id) {
+  const i = findIdea(id); if (!i) return;
+  _ideaEdit = id; _ideaDraft = i.text;
+  render();
+  const f = document.getElementById('ideaEditInp');
+  if (f) { f.focus(); const n = f.value.length; f.setSelectionRange(n, n); }
+}
+function ideaEditKey(e, id) {
+  e.stopPropagation();
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); saveIdeaEdit(id); }
+  else if (e.key === 'Escape') { e.preventDefault(); cancelIdeaEdit(); }
+}
+function saveIdeaEdit(id) {
+  const i = findIdea(id);
+  const text = _ideaDraft.trim();
+  _ideaEdit = null;
+  if (!i || !text || text === i.text) { render(); return; }
+  i.text = text;
+  save(); render();
+}
+function cancelIdeaEdit() { _ideaEdit = null; render(); }
+function deleteIdea(id) {
+  const i = findIdea(id); if (!i) return;
+  const short = i.text.split('\n')[0].slice(0, 40);
+  withUndo(`Deleted idea "${short}"`, () => {
+    S.ideas = S.ideas.filter(x => x.id !== id);
+    save(); render();
+  });
+}
+// Idea → task on today's list (first line = task, any further lines = notes),
+// through the normal add path. Undo restores both.
+function ideaToTask(id) {
+  const i = findIdea(id); if (!i) return;
+  const lines = i.text.split('\n').map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return;
+  const first = lines[0], rest = lines.slice(1).join('\n');
+  withUndo(`Turned "${first.slice(0, 40)}" into a task`, () => {
+    const keepDay = viewDay;
+    viewDay = today();
+    const cat = v2AddCat(first, 'list');
+    const res = addTaskFromText(first, cat ? { zone: 'list', cat } : { zone: 'list' });
+    viewDay = keepDay;
+    if (!res) return;
+    if (rest && res.kind === 'custom') {
+      const f = findCustom(res.id, res.day, res.zone);
+      if (f) f.task.notes = rest;
+    }
+    S.ideas = S.ideas.filter(x => x.id !== id);
+    save(); render();
+  });
+}
+
+// ── CATEGORY EDITOR (modal) ──
+var _catDraft = null;
+var _ceDrag = null;
+function openCatEditor() {
+  document.getElementById('cat-edit-modal')?.remove();
+  _catDraft = allCats().map(id => ({ id, name: catName(id), col: catCol(id), hidden: isCatHidden(id), color: catCfgOf(id).color || '' }));
+  const modal = document.createElement('div');
+  modal.id = 'cat-edit-modal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:var(--overlay);';
+  modal.innerHTML = `<div>
+    <div class="modal-eyebrow">Categories</div>
+    <div class="ce-sub">Rename, recolour, hide or reorder. Tasks keep their category; hidden ones still show in their column.</div>
+    <div class="ce-list" id="ceList"></div>
+    <button type="button" class="ce-add" onclick="ceAdd()">+ Add category</button>
+    <div class="ce-foot"><button type="button" class="ae-btn" onclick="closeCatEditor()">Cancel</button><button type="button" class="qa-btn" onclick="saveCatEditor()">Save</button></div>
+  </div>`;
+  document.body.appendChild(modal);
+  ceRender();
+  wireModal(modal);
+}
+function closeCatEditor() { document.getElementById('cat-edit-modal')?.remove(); _catDraft = null; }
+function ceRender() {
+  const el = document.getElementById('ceList');
+  if (!el || !_catDraft) return;
+  const up = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
+  const dn = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  const last = _catDraft.length - 1;
+  el.innerHTML = _catDraft.map((c, i) => {
+    const sw = (CAT_NAME[c.id] ? [''] : []).concat(V2_SWATCHES).map(col => {
+      const bg = col || `var(--c-${c.id})`;
+      return `<button type="button" class="${c.color === col ? 'on' : ''}" style="background:${bg}" title="${col ? 'Colour' : 'Default colour'}" aria-label="${col ? 'Colour ' + col : 'Default colour'}" onclick="ceSet(${i},'color','${col}')"></button>`;
+    }).join('');
+    return `<div class="ce-row${c.hidden ? ' off' : ''}" data-i="${i}" ondragover="ceDragOver(event)" ondragleave="this.classList.remove('drop')" ondrop="ceDrop(event,${i})">
+      <div class="ce-ord">
+        <button type="button" aria-label="Move up" title="Move up" onclick="ceMove(${i},-1)" ${i === 0 ? 'disabled' : ''}>${up}</button>
+        <span class="ce-grip" draggable="true" ondragstart="_ceDrag=${i};event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain','ce')" title="Drag to reorder">${V2_ICO.grip}</span>
+        <button type="button" aria-label="Move down" title="Move down" onclick="ceMove(${i},1)" ${i === last ? 'disabled' : ''}>${dn}</button>
+      </div>
+      <input class="qa-inp ce-name" type="text" value="${v2Esc(c.name)}" placeholder="Category name" aria-label="Category name" oninput="_catDraft[${i}].name=this.value">
+      <div class="ce-seg" role="group" aria-label="Column"><button type="button" class="${c.col === 'biz' ? 'on' : ''}" onclick="ceSet(${i},'col','biz')">Business</button><button type="button" class="${c.col === 'life' ? 'on' : ''}" onclick="ceSet(${i},'col','life')">Life</button></div>
+      <div class="ce-sw">${sw}</div>
+      <label class="ce-hide"><input type="checkbox" ${c.hidden ? 'checked' : ''} onchange="ceSet(${i},'hidden',this.checked)">Hide</label>
+    </div>`;
+  }).join('');
+}
+function ceSet(i, k, v) { if (!_catDraft[i]) return; _catDraft[i][k] = v; ceRender(); }
+function ceMove(i, d) {
+  const j = i + d;
+  if (j < 0 || j >= _catDraft.length) return;
+  const [c] = _catDraft.splice(i, 1);
+  _catDraft.splice(j, 0, c);
+  ceRender();
+}
+function ceDragOver(e) { if (_ceDrag == null) return; e.preventDefault(); e.currentTarget.classList.add('drop'); }
+function ceDrop(e, i) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drop');
+  if (_ceDrag == null || _ceDrag === i) { _ceDrag = null; return; }
+  const [c] = _catDraft.splice(_ceDrag, 1);
+  _catDraft.splice(i, 0, c);
+  _ceDrag = null;
+  ceRender();
+}
+function ceAdd() {
+  const used = new Set(_catDraft.map(c => c.color));
+  const color = V2_SWATCHES.find(c => !used.has(c)) || V2_SWATCHES[_catDraft.length % V2_SWATCHES.length];
+  _catDraft.push({ id: 'c' + uid(), name: '', col: 'biz', hidden: false, color });
+  ceRender();
+  const inps = document.querySelectorAll('#ceList .ce-name');
+  inps[inps.length - 1]?.focus();
+}
+function saveCatEditor() {
+  if (!_catDraft) return;
+  const cfg = {};
+  for (const c of _catDraft) {
+    const e = Object.assign({}, (S.catCfg || {})[c.id], {
+      name: (c.name || '').trim() || CAT_NAME[c.id] || 'New category',
+      col: c.col === 'life' ? 'life' : 'biz',
+      hidden: !!c.hidden,
+    });
+    if (c.color) e.color = c.color; else delete e.color;
+    cfg[c.id] = e;
+  }
+  S.catCfg = cfg;
+  S.catOrder = _catDraft.map(c => c.id);
+  if (_catFilter && isCatHidden(_catFilter)) _catFilter = null;
+  closeCatEditor();
+  save(); render();
 }
 
 // Per-column quick add. Same path as listQuickAdd (addTaskFromText), using the
@@ -2813,8 +3174,8 @@ function colQuickAdd(col, inp) {
   if (!text) return;
   let cat;
   if (_catFilter) cat = _catFilter;
-  else if (col === 'life') cat = 'life';
-  else { const d = detectCat(text); cat = d && d !== 'life' ? d : 'liquidbiz'; }
+  else if (col === 'life') cat = isCatHidden('life') ? firstCatIn('life') : 'life';
+  else { const d = detectCat(text); cat = d && catCol(d) === 'biz' && !isCatHidden(d) ? d : firstCatIn('biz'); }
   const res = addTaskFromText(text, { zone: 'list', cat });
   if (!res) return;
   const newInp = document.querySelector(`.list[data-col="${col}"] .bk-add-inp`);
@@ -2833,8 +3194,15 @@ function toggleRail() {
 // Left nav: Today count, the viewed week as a day list, category filters.
 function renderNav() {
   const tk = today();
+  const dayView = _view !== 'ideas';
   const todayEl = document.getElementById('navToday');
-  if (todayEl) todayEl.classList.toggle('on', viewDay === tk);
+  if (todayEl) todayEl.classList.toggle('on', dayView && viewDay === tk);
+  const ideasEl = document.getElementById('navIdeas');
+  if (ideasEl) ideasEl.classList.toggle('on', !dayView);
+  const ideasBtn = document.getElementById('ideasBtn');
+  if (ideasBtn) ideasBtn.classList.toggle('on', !dayView);
+  const ideasK = document.getElementById('navIdeasK');
+  if (ideasK) ideasK.textContent = (S.ideas || []).length ? String(S.ideas.length) : '';
   const tkK = document.getElementById('navTodayK');
   if (tkK) {
     const n = listTasks(tk).filter(t => !isDone(t.id, tk)).length;
@@ -2853,7 +3221,7 @@ function renderNav() {
     setHTML(weekEl, wk.map((d, i) => {
       const dk = d.toLocalDate();
       const open = listTasks(dk).filter(t => !isDone(t.id, dk)).length;
-      return `<button class="nav-day ${dk === viewDay ? 'on' : ''} ${dk === tk ? 'is-today' : ''}" type="button" onclick="switchDay('${dk}')" title="${fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' })}">`
+      return `<button class="nav-day ${dayView && dk === viewDay ? 'on' : ''} ${dk === tk ? 'is-today' : ''}" type="button" onclick="switchDay('${dk}')" title="${fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' })}">`
         + `<span class="nd-w">${names[i]}</span><span class="nd-n">${d.getDate()}</span>${evDays.has(dk) ? '<i class="nd-ev"></i>' : ''}<span class="k">${open || ''}</span></button>`;
     }).join(''));
   }
@@ -2861,9 +3229,9 @@ function renderNav() {
   const catsEl = document.getElementById('navCats');
   if (catsEl) {
     const pool = [...listTasks(viewDay).map(t => [t, viewDay]), ...(viewDay === tk ? getCarryTasks().map(t => [t, t._home]) : [])];
-    setHTML(catsEl, V2_CATS.map(([k, name]) => {
+    setHTML(catsEl, visibleCats().map(k => {
       const n = pool.filter(([t, d]) => t.cat === k && !isDone(t.id, d)).length;
-      return `<button class="nav-cat ${_catFilter === k ? 'on' : ''}" type="button" onclick="setCatFilter('${k}')" style="--dot:var(--c-${k})"><span class="dot"></span>${name}<span class="k">${n || ''}</span></button>`;
+      return `<button class="nav-cat ${dayView && _catFilter === k ? 'on' : ''}" type="button" onclick="setCatFilter('${k}')" style="--dot:${catColor(k)}"><span class="dot"></span>${v2Esc(catName(k))}<span class="k">${n || ''}</span></button>`;
     }).join(''));
   }
   const clr = document.getElementById('navCatClear');
@@ -2877,9 +3245,12 @@ function renderMain() {
   // paints into the rail, so run it here where it always ran, before the day.
   renderCountdownHero();
 
+  const app = document.getElementById('app');
+  if (app) app.classList.toggle('view-ideas', _view === 'ideas');
+  if (_view === 'ideas') { renderIdeasInto(el); return; }
+
   let htm = syncKey() ? '' : `<div class="sync-warn"><b>This device isn&rsquo;t synced.</b> Tasks from your phone won&rsquo;t show here, and anything you add stays on this device.<button type="button" onclick="openSyncSetup()">Connect</button></div>`;
   htm += renderNowBlock(viewDay);
-  if (!isWeekend(viewDay)) htm += shortDayCapacityHtml(viewDay);
   htm += renderDayCard(viewDay);
   el.innerHTML = htm;
   document.title = 'Daily OS';
@@ -2942,7 +3313,7 @@ function renderNowBlock(day) {
       const from = firstOpen._home && firstOpen._home !== day
         ? ` <span class="soft">— from ${carryChipLabel(firstOpen._home)}</span>` : '';
       h1 = firstOpen.text + from;
-      if (firstOpen.cat && CAT_NAME[firstOpen.cat]) catSpan = `<span class="o-cat" style="--dot:var(--c-${firstOpen.cat})">${CAT_NAME[firstOpen.cat]}</span>`;
+      if (catKnown(firstOpen.cat)) catSpan = `<span class="o-cat" style="--dot:${catColor(firstOpen.cat)}">${v2Esc(catName(firstOpen.cat))}</span>`;
       const home = firstOpen._home || day;
       act = `<button class="btn o-go" type="button" onclick="toggle('${firstOpen.id}','${home}')">${V2_CHECK}Mark done</button>`;
     } else {
@@ -2970,6 +3341,7 @@ function renderNowBlock(day) {
 }
 
 function goToDay(day) {
+  _view = 'day';
   viewDay = day;
   const tMon = getMon(new Date(day + 'T12:00:00'));
   const cMon = getMon(new Date());
@@ -3010,9 +3382,8 @@ function renderDayCard(day) {
     const ct = tasks.filter(t => colOf(t) === col && match(t));
     const cc = carries.filter(t => colOf(t) === col && match(t));
     const doneCount = ct.filter(t => isDone(t.id, day)).length;
-    const openMin = ct.filter(t => !isDone(t.id, day)).reduce((s, t) => s + (t.dur || 0), 0);
     const pct = ct.length ? Math.round(doneCount / ct.length * 100) : 0;
-    const title = _catFilter ? (CAT_NAME[_catFilter] || _catFilter) : (col === 'biz' ? 'Business' : 'Life');
+    const title = _catFilter ? v2Esc(catName(_catFilter)) : (col === 'biz' ? 'Business' : 'Life');
     const doneCarries = cc.filter(t => inDoneGroup(t.id, t._home));
     const openCarries = cc.filter(t => !inDoneGroup(t.id, t._home));
     const doneTasks = ct.filter(t => inDoneGroup(t.id, day));
@@ -3022,7 +3393,7 @@ function renderDayCard(day) {
     const nnDoneRows = nn ? NN.filter(n => nnDone[n.link]) : [];
 
     htm += `<section class="card day-col k-${col}">
-      <div class="card-h"><h3><span class="ddot"></span>${title}</h3><span class="sub">${openMin ? fmtMins(openMin) + ' · ' : ''}${doneCount}/${ct.length}</span></div>
+      <div class="card-h"><h3><span class="ddot"></span>${title}</h3><span class="sub">${doneCount}/${ct.length}</span></div>
       <div class="progress"><i style="width:${pct}%"></i></div>
       <div class="list" data-zone="list" data-col="${col}" ondragover="dragOverBlock(event)" ondragleave="dragLeaveBlock(event)" ondrop="dropTask(event,'list')">`;
     for (const n of nnDoneRows) htm += nnRow(n, true);
@@ -3039,7 +3410,7 @@ function renderDayCard(day) {
       htm += `<div class="sd-empty">${isDayOff(day) ? 'Day off. Enjoy.' : 'Nothing here yet.'}</div>`;
     }
     const ph = isToday
-      ? (col === 'life' ? 'Add to life — try &ldquo;Call mum tomorrow 10 mins&rdquo;' : 'Add to business&hellip;')
+      ? (col === 'life' ? 'Add to life — try &ldquo;Call mum tomorrow&rdquo;' : 'Add to business&hellip;')
       : `Add to ${dayName}&hellip;`;
     htm += addBoxHtml('list', ph, col);
     htm += `</div></section>`;
@@ -3150,7 +3521,7 @@ function sdTaskRow(t, zone, opts = {}) {
   // Meta: [from Ddd] [category ·dot] [↻]
   let meta = '';
   if (opts.carry) meta += `<span class="chip carry">from ${carryChipLabel(t._home)}</span>`;
-  if (t.cat && CAT_NAME[t.cat] && t.cat !== 'life') meta += `<span class="cat" style="--dot:var(--c-${t.cat})">${CAT_NAME[t.cat]}</span>`;
+  if (catKnown(t.cat) && t.cat !== 'life') meta += `<span class="cat" style="--dot:${catColor(t.cat)}">${v2Esc(catName(t.cat))}</span>`;
   if (type === 'rec') meta += `<span class="rep" title="Repeats every ${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][t.dayOfWeek] || 'week'}">${V2_ICO.rep}</span>`;
   return `
     <div class="row k-${colOf(t)} ${d ? 'done' : ''} ${justAdded ? 'just-added-task' : ''} ${ticking ? 'ticking' : ''}" data-id="${t.id}" ${dragAttrs}>
@@ -3161,7 +3532,6 @@ function sdTaskRow(t, zone, opts = {}) {
         ${t.notes ? `<div class="t-bullets">${t.notes.split('\n').filter(l => l.trim()).map(l => `<div class="t-bullet">${noteLine(l.trim())}</div>`).join('')}</div>` : ''}
         ${meta ? `<div class="tm">${meta}</div>` : ''}
       </div>
-      ${t.dur ? `<span class="dur">${fmtMins(t.dur)}</span>` : ''}
       <div class="r-acts">${editBtn}${moveBtn}${rmBtn}</div>
     </div>`;
 }
@@ -3204,30 +3574,6 @@ function showParkAdd() {
   if (!el) return;
   el.hidden = false;
   el.querySelector('input')?.focus();
-}
-
-// Capacity card: open task time for the day (Business / Life) against the work
-// window — ~4.5h on short days (Mon/Fri, Daisy pickup at 14:00), ~8h otherwise.
-function shortDayCapacityHtml(day) {
-  if (isWeekend(day)) return '';
-  const dow = new Date(day + 'T12:00:00').getDay();
-  const short = dow === 1 || dow === 5;
-  const avail = short ? 270 : 480;
-  let b = 0, l = 0;
-  for (const t of listTasks(day)) {
-    if (isDone(t.id, day)) continue;
-    if (colOf(t) === 'life') l += (t.dur || 0); else b += (t.dur || 0);
-  }
-  const planned = b + l;
-  const tot = Math.max(avail, planned) || 1;
-  const over = planned - avail;
-  const w = v => `${(v / tot * 100).toFixed(2)}%`;
-  return `<section class="card capc">
-      <div class="cap-top"><b>${fmtMins(planned)}</b><span>planned of</span><b>${fmtMins(avail)}</b><span>work time</span>
-        <span class="right ${over > 0 ? 'over' : 'ok'}">${over > 0 ? `${fmtMins(over)} over` : `${fmtMins(-over)} free`}</span></div>
-      <div class="capbar"><i class="b" style="width:${w(b)}"></i><i class="l" style="width:${w(l)}"></i></div>
-      <div class="cap-legend"><span><i style="background:var(--biz)"></i>Business ${fmtMins(b)}</span><span><i style="background:var(--life)"></i>Life ${fmtMins(l)}</span>${short ? `<span class="short">Short day · pickup at 14:00</span>` : ''}</div>
-    </section>`;
 }
 
 // A repeating task is one row PER WEEKDAY, so x needs to ask which the user
@@ -3307,6 +3653,7 @@ function rmRecurring(id) {
 }
 
 function focusQuickAdd() {
+  if (_view === 'ideas') { document.getElementById('ideaInp')?.focus(); return; }
   document.querySelector('.list[data-zone="list"] .bk-add-inp')?.focus();
 }
 
@@ -3361,7 +3708,9 @@ function dropOnRow(e, zone, beforeTid) {
   row.classList.remove('drop-above', 'drop-below');
   let data;
   try { data = JSON.parse(e.dataTransfer.getData('text/plain')); } catch { return; }
+  const recat = setColCat(data.tid, row.closest('[data-col]'));
   moveOrReorder(data, zone, beforeTid);
+  if (recat) { save(); render(); }
 }
 function dropTask(e, toZone) {
   // Card-level drop: append to the end of that zone.
@@ -3369,7 +3718,21 @@ function dropTask(e, toZone) {
   e.currentTarget.classList.remove('drag-over');
   let data;
   try { data = JSON.parse(e.dataTransfer.getData('text/plain')); } catch { return; }
+  const recat = setColCat(data.tid, e.currentTarget.closest('[data-col]'));
   moveOrReorder(data, toZone, null);
+  if (recat) { save(); render(); }
+}
+// Dropping a task into the other column (Business/Life) changes its category.
+// Finds the stored task (custom list/parking, weekly, recurring) by id.
+function setColCat(tid, colEl) {
+  const col = colEl && colEl.dataset.col;
+  if (!tid || (col !== 'biz' && col !== 'life')) return false;
+  let t = null;
+  for (const d in S.custom) { const c = S.custom[d] || {}; t = (c.list || []).find(x => x.id === tid) || (c.parking || []).find(x => x.id === tid); if (t) break; }
+  if (!t) t = (S.weekly || []).find(x => x.id === tid) || (S.recurring || []).find(x => x.id === tid);
+  if (!t || colOf(t) === col) return false;
+  t.cat = col === 'biz' ? firstCatIn('biz') : (isCatHidden('life') ? firstCatIn('life') : 'life');
+  return true;
 }
 function moveOrReorder(data, toZone, beforeTid) {
   const { fromZone, type, tid } = data;
@@ -3489,7 +3852,7 @@ function renderWeek() {
     const dl = di>=0?dayNames[di]:'?';
     return `<div class="wt">
       <div class="wt-ck ${w.done?'done':''}" onclick="toggleWk('${w.id}')"></div>
-      <div class="wt-dot cat-bg-${w.cat}"></div>
+      <div class="wt-dot" style="background:${catColor(w.cat)}"></div>
       <div class="wt-txt ${w.done?'done':''}">${w.text}</div>
       <div class="wt-day" onclick="cycleDay('${w.id}', this)" title="Click to move day">${dl}</div>
       <span class="wt-rm" onclick="rmWk('${w.id}')">&times;</span>
@@ -3580,7 +3943,7 @@ function toggleDataMenu(btn) {
   }
 }
 
-function switchDay(dk) { viewDay = dk; render(); }
+function switchDay(dk) { _view = 'day'; viewDay = dk; render(); }
 function changeWeek(dir) {
   viewWeekOffset += dir;
   const baseMon = getMon(new Date());
@@ -3590,12 +3953,14 @@ function changeWeek(dir) {
   render();
 }
 function goThisWeek() {
+  _view = 'day';
   viewWeekOffset = 0;
   viewDay = today();
   render();
 }
 function jumpToDate(dateStr) {
   if (!dateStr) return;
+  _view = 'day';
   viewDay = dateStr;
   const targetMon = getMon(new Date(dateStr + 'T12:00:00'));
   const thisMon = getMon(new Date());
@@ -3772,8 +4137,8 @@ function searchTasks(query) {
   }
 
   el.innerHTML = results.slice(0, 10).map((r, i) => {
-    const catCls = r.cat ? 'cat-bg-' + r.cat : '';
-    const catBg = r.mufc ? 'background:var(--mufc);' : (r.cat ? '' : 'background:var(--accent);');
+    const catCls = '';
+    const catBg = r.mufc ? 'background:var(--mufc);' : (r.cat ? `background:${catColor(r.cat)};` : 'background:var(--accent);');
     const meta = r.type === 'recurring' ? 'daily' : (r.day || '');
     return `<div class="sr-item" onclick="searchJump(${i})" data-idx="${i}">
       <div class="sr-dot ${catCls}" style="${catBg}"></div>
@@ -3828,6 +4193,7 @@ document.addEventListener('keydown', e => {
   if (e.key==='n') { focusQuickAdd(); e.preventDefault(); }
   if (e.key==='/') { document.getElementById('searchInp').focus(); e.preventDefault(); }
   if (e.key==='t') { goThisWeek(); }
+  if (e.key==='i' && !e.ctrlKey && !e.metaKey && !e.altKey && !document.getElementById('cat-edit-modal')) { openIdeas(); e.preventDefault(); }
   if (e.key==='ArrowLeft') changeWeek(-1);
   if (e.key==='ArrowRight') changeWeek(1);
 });
@@ -4034,6 +4400,9 @@ function adoptState(data) {
     if (!S.carryDismissed) S.carryDismissed = {};
     if (!S.carryTicked) S.carryTicked = {};
     if (!S.deletedSeeds) S.deletedSeeds = {};
+    if (!Array.isArray(S.ideas)) S.ideas = [];   // [{ id, text, at:'YYYY-MM-DDTHH:MM', pinned }] — v2 Ideas
+    if (!S.catCfg || typeof S.catCfg !== 'object') S.catCfg = {};   // { catId: { name, col:'biz'|'life', hidden, color } } — v2 display only
+    if (!Array.isArray(S.catOrder)) S.catOrder = [];   // nav order of category ids — v2 display only
     if (!S.gymDays) S.gymDays = [1, 2, 4];
     syncGymDays();
     // Re-apply countdown seeds/pins so a remote state saved before they existed
