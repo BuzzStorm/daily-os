@@ -131,8 +131,7 @@
     position: sticky; top: 0; height: 100vh; overflow-y: auto; scrollbar-width: none;
     padding: 18px 12px 14px; border-right: 1px solid var(--border);
     display: flex; flex-direction: column; gap: 2px;
-    background: color-mix(in srgb, var(--bg) 55%, transparent);
-    backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    background: var(--bg);
     z-index: 30;
   }
   .nav::-webkit-scrollbar { display: none; }
@@ -805,10 +804,11 @@
     .brand b { display: none; }
     .sync { max-width: 92px; }
   }
+  .nav-ideas.drag-over { background: var(--s3); outline: 1.5px dashed var(--border2); outline-offset: -2px; }
 </style>
 </head>
 <body>
-<div class="ambient" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
+<div class="ambient" aria-hidden="true"></div>
 
 <div class="app" id="app">
   <!-- Left nav. renderNav() fills #navTodayK, #navWeekLbl, #navWeek, #navCats.
@@ -825,7 +825,7 @@
         <span class="nav-arr"><button type="button" onclick="changeWeek(-1)" title="Previous week (&larr;)">&lsaquo;</button><button type="button" onclick="changeWeek(1)" title="Next week (&rarr;)">&rsaquo;</button></span>
       </div>
       <div id="navWeek"></div>
-      <a class="nav-it nav-ideas" id="navIdeas" onclick="openIdeas()" title="Ideas (I)">
+      <a class="nav-it nav-ideas" id="navIdeas" onclick="openIdeas()" title="Ideas (I) · drop a task here to make it an idea" ondragover="dragOverBlock(event)" ondragleave="dragLeaveBlock(event)" ondrop="dropToIdeas(event)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>Ideas<span class="k" id="navIdeasK"></span>
       </a>
       <div class="nav-sec"><span>Categories</span><span class="nav-sec-r"><button type="button" class="nav-clear" id="navCatClear" onclick="setCatFilter(null)" hidden>Show all</button><button type="button" class="nav-clear" onclick="openCatEditor()" title="Rename, recolour, hide or add categories">Edit</button></span></div>
@@ -3056,6 +3056,31 @@ function deleteIdea(id) {
 }
 // Idea → task on today's list (first line = task, any further lines = notes),
 // through the normal add path. Undo restores both.
+// Drop a task on "Ideas" in the nav: it becomes an idea and leaves the list.
+function dropToIdeas(e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  let data; try { data = JSON.parse(e.dataTransfer.getData('text/plain')); } catch { return; }
+  const tid = data && data.tid; if (!tid) return;
+  if ((S.recurring || []).some(r => r.id === tid)) { toast('Repeating tasks can’t become ideas. Delete it from the task instead.'); return; }
+  let found = null;
+  for (const d in S.custom) {
+    const c = S.custom[d] || {};
+    for (const z of ['list', 'parking']) {
+      const arr = c[z] || []; const i = arr.findIndex(x => x.id === tid);
+      if (i !== -1) { found = { arr, i, t: arr[i] }; break; }
+    }
+    if (found) break;
+  }
+  if (!found) { const i = (S.weekly || []).findIndex(x => x.id === tid); if (i !== -1) found = { arr: S.weekly, i, t: S.weekly[i] }; }
+  if (!found) return;
+  const t = found.t;
+  withUndo(`Moved "${String(t.text).slice(0, 40)}" to Ideas`, () => {
+    S.ideas.push({ id: 'idea' + uid(), text: t.notes ? t.text + '\n' + t.notes : t.text, at: ideaStamp(), pinned: false });
+    found.arr.splice(found.i, 1);
+    save(); render();
+  });
+}
 function ideaToTask(id) {
   const i = findIdea(id); if (!i) return;
   const lines = i.text.split('\n').map(l => l.trim()).filter(Boolean);
@@ -4701,7 +4726,7 @@ updateBackupLabel();
 setInterval(() => {
   const activeEl = document.activeElement;
   const mainEl = document.getElementById('main');
-  if (!activeEl || !mainEl || !mainEl.contains(activeEl) || activeEl.tagName !== 'INPUT') {
+  if (!activeEl || !mainEl || !mainEl.contains(activeEl) || activeEl.tagName !== 'INPUT' && activeEl.tagName !== 'TEXTAREA') {
     render();
   }
   checkReminders();
