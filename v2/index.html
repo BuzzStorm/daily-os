@@ -805,6 +805,29 @@
     .sync { max-width: 92px; }
   }
   .nav-ideas.drag-over { background: var(--s3); outline: 1.5px dashed var(--border2); outline-offset: -2px; }
+
+  /* business blocks */
+  .grp { margin: 2px 0 6px; }
+  .grp + .grp { border-top: 1px solid var(--border); padding-top: 4px; }
+  .grp-h { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 10px 6px; text-align: left; font-size: 13px; font-weight: 600; color: var(--text); border-radius: 8px; }
+  .grp-h:hover { background: var(--hover); }
+  .grp-chev { color: var(--faint); transform: rotate(90deg); transition: transform .18s; flex: none; }
+  .grp.shut .grp-chev { transform: none; }
+  .grp-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .grp-c { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .grp-b { min-height: 8px; border-radius: 8px; }
+  .grp-b.drag-over { background: var(--hover); }
+  .grp-b .cat { display: none; }
+  .grp-b .meta:not(:has(> :not(.cat))) { display: none; }
+
+  /* urgent flag */
+  .row.urgent { box-shadow: inset 2px 0 0 var(--warn); }
+  .u-flag { display: inline-flex; color: var(--warn); margin-right: 6px; vertical-align: -1px; }
+  .u-flag svg { fill: currentColor; }
+  .r-acts .a-flag.on { color: var(--warn); }
+  .r-acts .a-flag.on svg { fill: currentColor; }
+  .grp-u { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--warn); background: var(--warn-bg); padding: 1px 7px; border-radius: 6px; }
+  .grp-u + .grp-c { margin-left: 8px; }
 </style>
 </head>
 <body>
@@ -3195,7 +3218,9 @@ function saveCatEditor() {
 // Per-column quick add. Same path as listQuickAdd (addTaskFromText), using the
 // add path's own `cat` option so the task lands in the column it was typed in.
 function colQuickAdd(col, inp) {
-  const text = inp.value.trim();
+  let text = inp.value.trim();
+  const urgent = /(^!\s*)|(\s!$)|(^!$)/.test(text) || / !(\s|$)/.test(text);
+  if (urgent) text = text.replace(/(^|\s)!(?=\s|$)/g, ' ').replace(/^!/, '').trim();
   if (!text) return;
   let cat;
   if (_catFilter) cat = _catFilter;
@@ -3203,6 +3228,7 @@ function colQuickAdd(col, inp) {
   else { const d = detectCat(text); cat = d && catCol(d) === 'biz' && !isCatHidden(d) ? d : firstCatIn('biz'); }
   const res = addTaskFromText(text, { zone: 'list', cat });
   if (!res) return;
+  if (urgent && res.id) { if (!S.flags) S.flags = {}; S.flags[res.kind === 'recurring' ? res.id + '@' + today() : res.id] = true; save(); render(); }
   const newInp = document.querySelector(`.list[data-col="${col}"] .bk-add-inp`);
   if (newInp) newInp.focus();
   setTimeout(() => { _lastAddedTaskId = null; }, 1600);
@@ -3332,7 +3358,7 @@ function renderNowBlock(day) {
   let eyebrow, h1, then, nudge = '', catSpan = '', act = '';
   if (isToday) {
     const carries = getCarryTasks();
-    const firstOpen = tasks.find(t => !isDone(t.id, day)) || carries.find(t => !isDone(t.id, t._home));
+    const firstOpen = tasks.find(t => isFlagged(t, day)) || carries.find(t => isFlagged(t, t._home)) || tasks.find(t => !isDone(t.id, day)) || carries.find(t => !isDone(t.id, t._home));
     eyebrow = 'Now';
     if (firstOpen) {
       const from = firstOpen._home && firstOpen._home !== day
@@ -3390,6 +3416,61 @@ function looseEndsNudge(carries) {
 // Each column: done (compact) → Daily → pending → "Still open from earlier".
 // Display-only split and sort; S.order stays untouched (moveOrReorder rebuilds
 // it from listTasks()). A just-toggled row stays in its group until its hold expires.
+// Collapsed business blocks: a per-device view preference, never in S.
+var _grpClosed = (() => { try { return JSON.parse(localStorage.getItem('dailyOS_v2_grp') || '{}') || {}; } catch { return {}; } })();
+function toggleGrp(cat) {
+  if (_grpClosed[cat]) delete _grpClosed[cat]; else _grpClosed[cat] = true;
+  try { localStorage.setItem('dailyOS_v2_grp', JSON.stringify(_grpClosed)); } catch {}
+  render();
+}
+// One block per business category that has tasks today (incl. carried ones),
+// in the category order from the editor. Open first, done last, carries after.
+// Urgent flag. Stored in S.flags (new top-level field; the old app carries it
+// through untouched). Repeating tasks are flagged per day, others by id.
+// A done task never shows as urgent, so the flag "clears itself".
+function flagKey(t, day) { return (t._type === 'rec') ? t.id + '@' + day : t.id; }
+function isFlagged(t, day) { return !!(S.flags && S.flags[flagKey(t, day)]) && !isDone(t.id, day); }
+const byFlag = day => (a, b) => (isFlagged(b, b._home || day) ? 1 : 0) - (isFlagged(a, a._home || day) ? 1 : 0);
+function toggleFlag(tid, day, type) {
+  if (!S.flags) S.flags = {};
+  const k = type === 'rec' ? tid + '@' + day : tid;
+  if (S.flags[k]) delete S.flags[k];
+  else {
+    S.flags[k] = true;
+    const n = listTasks(today()).filter(t => isFlagged(t, today())).length + getCarryTasks().filter(t => isFlagged(t, t._home)).length;
+    if (n > 3) toast(`${n} urgent tasks. If everything is urgent, nothing is. Unflag one?`);
+  }
+  save(); render();
+}
+function bizGroupsHtml(ct, cc, day, inDoneGroup) {
+  const order = allCats();
+  const ids = [...new Set([...ct, ...cc].map(t => t.cat || ''))]
+    .sort((a, b) => { const i = order.indexOf(a), j = order.indexOf(b); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); });
+  let h = '';
+  for (const id of ids) {
+    const gt = ct.filter(t => (t.cat || '') === id), gc = cc.filter(t => (t.cat || '') === id);
+    const open = gt.filter(t => !inDoneGroup(t.id, day)).sort(byFlag(day)), done = gt.filter(t => inDoneGroup(t.id, day));
+    const cOpen = gc.filter(t => !inDoneGroup(t.id, t._home)).sort(byFlag(day)), cDone = gc.filter(t => inDoneGroup(t.id, t._home));
+    const total = gt.length + gc.length, left = open.length + cOpen.length;
+    const urgent = open.filter(t => isFlagged(t, day)).length + cOpen.filter(t => isFlagged(t, t._home)).length;
+    const shut = !!_grpClosed[id];
+    const key = v2Esc(id);
+    h += `<div class="grp${shut ? ' shut' : ''}">
+      <button type="button" class="grp-h" onclick="toggleGrp('${key}')" aria-expanded="${!shut}">
+        <svg class="grp-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        <span class="grp-dot" style="background:${catColor(id)}"></span><span class="grp-n">${v2Esc(catName(id) || 'Other')}</span>
+        ${urgent ? `<span class="grp-u">${urgent} urgent</span>` : ''}<span class="grp-c">${left ? left + ' open' : 'all done'}${total - left ? ` · ${total - left} done` : ''}</span>
+      </button>
+      ${shut ? '' : `<div class="grp-b" data-col="biz" data-cat="${key}" ondragover="dragOverBlock(event)" ondragleave="dragLeaveBlock(event)" ondrop="event.stopPropagation();dropTask(event,'list')">
+        ${open.map(t => sdTaskRow(t, 'list', {})).join('')}
+        ${cOpen.map(t => sdTaskRow(t, t._zone || 'list', { carry: true })).join('')}
+        ${done.map(t => sdTaskRow(t, 'list', {})).join('')}
+        ${cDone.map(t => sdTaskRow(t, t._zone || 'list', { carry: true })).join('')}
+      </div>`}
+    </div>`;
+  }
+  return h;
+}
 function renderDayCard(day) {
   const isToday = day === today();
   const tasks = listTasks(day);
@@ -3410,9 +3491,9 @@ function renderDayCard(day) {
     const pct = ct.length ? Math.round(doneCount / ct.length * 100) : 0;
     const title = _catFilter ? v2Esc(catName(_catFilter)) : (col === 'biz' ? 'Business' : 'Life');
     const doneCarries = cc.filter(t => inDoneGroup(t.id, t._home));
-    const openCarries = cc.filter(t => !inDoneGroup(t.id, t._home));
+    const openCarries = cc.filter(t => !inDoneGroup(t.id, t._home)).sort(byFlag(day));
     const doneTasks = ct.filter(t => inDoneGroup(t.id, day));
-    const openTasks = ct.filter(t => !inDoneGroup(t.id, day));
+    const openTasks = ct.filter(t => !inDoneGroup(t.id, day)).sort(byFlag(day));
     const nn = showNn && col === 'biz';
     const nnOpen = nn ? NN.filter(n => !nnDone[n.link]) : [];
     const nnDoneRows = nn ? NN.filter(n => nnDone[n.link]) : [];
@@ -3422,14 +3503,20 @@ function renderDayCard(day) {
       <div class="progress"><i style="width:${pct}%"></i></div>
       <div class="list" data-zone="list" data-col="${col}" ondragover="dragOverBlock(event)" ondragleave="dragLeaveBlock(event)" ondrop="dropTask(event,'list')">`;
     for (const n of nnDoneRows) htm += nnRow(n, true);
+    if (!(col === 'biz' && !_catFilter)) {
     for (const t of doneCarries) htm += sdTaskRow(t, t._zone || 'list', { carry: true });
     for (const t of doneTasks) htm += sdTaskRow(t, 'list', {});
+    }
     for (const n of nnOpen) htm += nnRow(n, false);
+    if (col === 'biz' && !_catFilter) {
+      htm += bizGroupsHtml(ct, cc, day, inDoneGroup);
+    } else {
     for (const t of openTasks) htm += sdTaskRow(t, 'list', {});
     if (openCarries.length) {
       htm += `<div class="earlier-head"${earlierDone ? '' : ' id="earlier"'}>Still open from earlier <span class="n">${openCarries.length}</span><span class="hint">tick when done · × to drop</span></div>`;
       earlierDone = true;
       for (const t of openCarries) htm += sdTaskRow(t, t._zone || 'list', { carry: true });
+    }
     }
     if (!ct.length && !cc.length && !nnOpen.length && !nnDoneRows.length) {
       htm += `<div class="sd-empty">${isDayOff(day) ? 'Day off. Enjoy.' : 'Nothing here yet.'}</div>`;
@@ -3527,6 +3614,7 @@ function findCustom(tid, preferDay, preferZone) {
 
 // One task row. `zone` is 'list' or 'parking'; opts.carry marks a carried-over
 // task surfaced from a previous day (t._home).
+const V2_FLAG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4M5.5 4.5h11.5l-2.2 4 2.2 4H5.5"/></svg>';
 function sdTaskRow(t, zone, opts = {}) {
   const home = opts.carry ? t._home : viewDay;
   const d = isDone(t.id, home);
@@ -3542,6 +3630,8 @@ function sdTaskRow(t, zone, opts = {}) {
   const editBtn = t._template ? '' : `<button type="button" title="Edit / notes" aria-label="Edit" onclick="event.stopPropagation();editTask('${type}','${zone}','${t.id}')">${V2_ICO.edit}</button>`;
   const dragAttrs = (opts.carry || t._template) ? '' :
     `draggable="true" ondragstart="dragTask(event,'${zone}','${type}','${t.id}')" ondragover="dragOverRow(event)" ondragleave="dragLeaveRow(event)" ondrop="dropOnRow(event,'${zone}','${t.id}')"`;
+  const fl = isFlagged(t, home);
+  const flagBtn = (t._template || d) ? '' : `<button type="button" class="a-flag${fl ? ' on' : ''}" title="${fl ? 'Unflag' : 'Flag as urgent'}" aria-label="Urgent" onclick="event.stopPropagation();toggleFlag('${t.id}','${home}','${type}')">${V2_FLAG}</button>`;
   const editAttr = t._template ? '' : `style="cursor:pointer;" onclick="editTask('${type}','${zone}','${t.id}')"`;
   // Meta: [from Ddd] [category ·dot] [↻]
   let meta = '';
@@ -3549,15 +3639,15 @@ function sdTaskRow(t, zone, opts = {}) {
   if (catKnown(t.cat) && t.cat !== 'life') meta += `<span class="cat" style="--dot:${catColor(t.cat)}">${v2Esc(catName(t.cat))}</span>`;
   if (type === 'rec') meta += `<span class="rep" title="Repeats every ${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][t.dayOfWeek] || 'week'}">${V2_ICO.rep}</span>`;
   return `
-    <div class="row k-${colOf(t)} ${d ? 'done' : ''} ${justAdded ? 'just-added-task' : ''} ${ticking ? 'ticking' : ''}" data-id="${t.id}" ${dragAttrs}>
+    <div class="row k-${colOf(t)} ${fl ? 'urgent' : ''} ${d ? 'done' : ''} ${justAdded ? 'just-added-task' : ''} ${ticking ? 'ticking' : ''}" data-id="${t.id}" ${dragAttrs}>
       <span class="sd-grip">${V2_ICO.grip}</span>
       <div class="tck ${d ? 'done' : ''}" onclick="toggle('${t.id}','${home}')">${V2_CHECK}</div>
       <div class="t-content" ${editAttr}>
-        <div class="t-text ${d ? 'done' : ''}"><span class="ttx">${t.text}</span></div>
+        <div class="t-text ${d ? 'done' : ''}">${fl ? `<span class="u-flag" title="Urgent">${V2_FLAG}</span>` : ''}<span class="ttx">${t.text}</span></div>
         ${t.notes ? `<div class="t-bullets">${t.notes.split('\n').filter(l => l.trim()).map(l => `<div class="t-bullet">${noteLine(l.trim())}</div>`).join('')}</div>` : ''}
         ${meta ? `<div class="tm">${meta}</div>` : ''}
       </div>
-      <div class="r-acts">${editBtn}${moveBtn}${rmBtn}</div>
+      <div class="r-acts">${flagBtn}${editBtn}${moveBtn}${rmBtn}</div>
     </div>`;
 }
 
@@ -3755,7 +3845,10 @@ function setColCat(tid, colEl) {
   let t = null;
   for (const d in S.custom) { const c = S.custom[d] || {}; t = (c.list || []).find(x => x.id === tid) || (c.parking || []).find(x => x.id === tid); if (t) break; }
   if (!t) t = (S.weekly || []).find(x => x.id === tid) || (S.recurring || []).find(x => x.id === tid);
-  if (!t || colOf(t) === col) return false;
+  if (!t) return false;
+  const gcat = colEl.dataset.cat;
+  if (gcat !== undefined) { if ((t.cat || '') === gcat || !gcat) return false; t.cat = gcat; return true; }
+  if (colOf(t) === col) return false;
   t.cat = col === 'biz' ? firstCatIn('biz') : (isCatHidden('life') ? firstCatIn('life') : 'life');
   return true;
 }
