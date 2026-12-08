@@ -836,6 +836,9 @@
   .r-acts .a-flag.on svg { fill: currentColor; }
   .grp-u { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--warn); background: var(--warn-bg); padding: 1px 7px; border-radius: 6px; }
   .grp-u + .grp-c { margin-left: 8px; }
+  .day-col > .card-h[draggable="true"] { cursor: grab; border-radius: 8px; }
+  .day-col > .card-h[draggable="true"]:active { cursor: grabbing; }
+  .day-col > .card-h.drag-over { outline: 1.5px dashed var(--border2); outline-offset: 4px; }
 </style>
 </head>
 <body>
@@ -3479,6 +3482,15 @@ function bizGroupsHtml(ct, cc, day, inDoneGroup) {
   }
   return h;
 }
+// Business/Life column order: per-device view preference, never in S.
+var _colDrag = null;
+var _colsSwap = (() => { try { return localStorage.getItem('dailyOS_v2_cols') === 'life'; } catch { return false; } })();
+function swapCols() {
+  _colDrag = null;
+  _colsSwap = !_colsSwap;
+  try { localStorage.setItem('dailyOS_v2_cols', _colsSwap ? 'life' : 'biz'); } catch {}
+  render();
+}
 function renderDayCard(day) {
   const isToday = day === today();
   const tasks = listTasks(day);
@@ -3488,7 +3500,7 @@ function renderDayCard(day) {
   const dayName = fmtDate(new Date(day + 'T12:00:00'), { weekday: 'long' });
   const inDoneGroup = (id, d) => isDone(id, d) !== !!(_hold && _hold[id]);
   const match = t => !_catFilter || t.cat === _catFilter;
-  const cols = _catFilter ? [colOf({ cat: _catFilter })] : ['biz', 'life'];
+  const cols = _catFilter ? [colOf({ cat: _catFilter })] : (_colsSwap ? ['life', 'biz'] : ['biz', 'life']);
   let earlierDone = false;
 
   let htm = `<div class="day-cols ${cols.length === 1 ? 'one' : ''}">`;
@@ -3507,7 +3519,7 @@ function renderDayCard(day) {
     const nnDoneRows = nn ? NN.filter(n => nnDone[n.link]) : [];
 
     htm += `<section class="card day-col k-${col}">
-      <div class="card-h"><h3><span class="ddot"></span>${title}</h3><span class="sub">${doneCount}/${ct.length}</span></div>
+      <div class="card-h"${cols.length > 1 ? ` draggable="true" title="Drag to swap columns" ondragstart="_colDrag='${col}';event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain','col')" ondragend="_colDrag=null" ondragover="if(_colDrag&&_colDrag!=='${col}'){event.preventDefault();this.classList.add('drag-over')}" ondragleave="this.classList.remove('drag-over')" ondrop="event.preventDefault();event.stopPropagation();if(_colDrag&&_colDrag!=='${col}')swapCols()"` : ''}><h3><span class="ddot"></span>${title}</h3><span class="sub">${doneCount}/${ct.length}</span></div>
       <div class="progress"><i style="width:${pct}%"></i></div>
       <div class="list" data-zone="list" data-col="${col}" ondragover="dragOverBlock(event)" ondragleave="dragLeaveBlock(event)" ondrop="dropTask(event,'list')">`;
     for (const n of nnDoneRows) htm += nnRow(n, true);
