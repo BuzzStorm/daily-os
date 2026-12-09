@@ -3,7 +3,7 @@
 // while a fresh copy is fetched. If that copy differs (a new deploy), every open
 // page is told so it can show "Update available"; the next launch runs it anyway.
 // Sync API calls (Supabase, ESPN) are never intercepted.
-const CACHE = 'dailyos-v4';
+const CACHE = 'dailyos-v5';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', () => self.skipWaiting());
