@@ -3945,8 +3945,7 @@ function bizGroupsHtml(ct, cc, day, inDoneGroup) {
       <button type="button" class="grp-h" onclick="toggleGrp('${key}')" aria-expanded="${!shut}">
         <svg class="grp-chev" style="color:${catColor(id)}" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
         <span class="grp-n">${v2Esc(catName(id) || 'Other')}</span>
-        ${urgent ? `<span class="grp-u">${urgent} urgent</span>` : ''}<span class="grp-c">${left ? left + ' open' : 'all done'}</span>
-      </button>
+        ${urgent ? `<span class="grp-u">${urgent} urgent</span>` : ''}      </button>
       ${shut ? '' : `<div class="grp-b" data-col="biz" data-cat="${key}" ondragover="dragOverBlock(event)" ondragleave="dragLeaveBlock(event)" ondrop="event.stopPropagation();dropTask(event,'list')">
         ${open.map(t => sdTaskRow(t, 'list', {})).join('')}
         ${cOpen.map(t => sdTaskRow(t, t._zone || 'list', { carry: true })).join('')}
