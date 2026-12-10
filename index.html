@@ -3463,12 +3463,39 @@ function filSeed() {
 }
 // First run seeds the list (fixed ids, so two devices seeding agree).
 function ensureFilings() {
-  if (Array.isArray(S.filings) && Array.isArray(S.filingEnts)) return;
-  const s = filSeed();
-  if (!Array.isArray(S.filingEnts)) S.filingEnts = s.ents;
-  if (!Array.isArray(S.filings)) S.filings = s.filings;
-  saveLocal();
+  let changed = false;
+  if (!Array.isArray(S.filings) || !Array.isArray(S.filingEnts)) {
+    const s = filSeed();
+    if (!Array.isArray(S.filingEnts)) S.filingEnts = s.ents;
+    if (!Array.isArray(S.filings)) S.filings = s.filings;
+    changed = true;
+  }
+  // One-time additions to lists that already exist (marker stops re-adding).
+  if (!Array.isArray(S.filingMig)) S.filingMig = [];
+  if (!S.filingMig.includes('bark-close')) {
+    if (!filGet('f-bark-close')) S.filings.push(FIL_BARK_CLOSE());
+    S.filingMig.push('bark-close');
+    changed = true;
+  }
+  if (changed) saveLocal();
 }
+// Close-down plan for Bark Spa. Marking it done stops Bark Spa's yearly items.
+const FIL_BARK_CLOSE = () => ({ id: 'f-bark-close', ent: 'bark', title: 'Close down Bark Spa LLC', auth: 'Wyoming SOS + IRS', due: '2026-12-31', rec: 'none', status: 'todo', cond: false, closesEnt: true, sd: {}, note: '', hist: [], url: 'https://wyobiz.wyo.gov',
+  info: 'Get the dissolution filed by 31 Dec 2026 so the 2026 Form 1065 is the last return. Steps 1 to 6 before then. Ticking this off stops the Wyoming report and agent renewal and makes the next 1065 the final one.',
+  steps: [
+    'Both partners agree in writing to dissolve (signed, dated note)',
+    'Close the Amazon US seller account after the final payout lands',
+    'Pay any last bills (Firstbase, software)',
+    'Repay the loan to the UK account; nothing left to split (partner OKs it in writing, keep proof of the loan in and repayment out)',
+    'Mark Forms 8804/8805 Not required: loss-making, no taxable US income',
+    'File Articles of Dissolution on wyobiz.wyo.gov',
+    'Close the Chase and Mercury accounts',
+    'Cancel the Firstbase registered agent once Wyoming confirms',
+    'By 15 Mar 2027: file Form 1065 marked Final, with final K-1s',
+    'Write to the IRS to close the EIN (EIN, legal name, "business dissolved")',
+    'Each partner reports their share on UK Self Assessment by 31 Jan 2028',
+    'Keep the records for 7 years',
+  ] });
 
 function filAddMonths(ds, n) {
   const [y, m, d] = ds.split('-').map(Number);
@@ -3679,9 +3706,17 @@ function closeFil(id, res) {
     return;
   }
   const forDate = filDue(f);
-  withUndo(`${f.title}: ${res === 'done' ? (f.rec === 'none' ? 'done' : 'filed') : 'not required'}${f.rec !== 'none' ? '. Next one is set up.' : ''}`, () => {
+  withUndo(`${f.title}: ${res === 'done' ? (f.rec === 'none' ? 'done' : 'filed') : 'not required'}${f.closesEnt ? '. Its yearly filings are stopped.' : f.rec !== 'none' ? '. Next one is set up.' : ''}`, () => {
     f.hist = (f.hist || []).concat({ for: forDate, res, at: today(), note: (f.note || '').trim() });
     f.note = ''; f.sd = {}; f.status = 'todo';
+    if (f.closesEnt) {
+      // Company closed: state/agent items end now, other yearly items file once more then stop.
+      for (const o of S.filings) {
+        if (o === f || o.ent !== f.ent || o.status === 'done') continue;
+        if (/wyoming|agent|firstbase/i.test(o.auth || '')) { o.hist = (o.hist || []).concat({ for: filDue(o), res: 'notreq', at: today(), note: 'Company dissolved' }); o.status = 'done'; }
+        else o.rec = 'none';
+      }
+    }
     if (f.rec === 'none') f.status = 'done';
     else {
       const n = f.rec === 'quarter' ? 3 : 12;
