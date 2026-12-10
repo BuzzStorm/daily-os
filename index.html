@@ -3477,6 +3477,17 @@ function ensureFilings() {
     S.filingMig.push('bark-close');
     changed = true;
   }
+  // Refresh the close-down steps (keeps ticks on steps whose text is unchanged).
+  if (!S.filingMig.includes('bark-close-2')) {
+    const f = filGet('f-bark-close');
+    if (f && f.status !== 'done') {
+      const fresh = FIL_BARK_CLOSE().steps, ticked = new Set((f.steps || []).filter((_, i) => f.sd && f.sd[i]));
+      f.sd = {}; fresh.forEach((t, i) => { if (ticked.has(t)) f.sd[i] = true; });
+      f.steps = fresh;
+    }
+    S.filingMig.push('bark-close-2');
+    changed = true;
+  }
   if (changed) saveLocal();
 }
 // Close-down plan for Bark Spa. Marking it done stops Bark Spa's yearly items.
@@ -3486,10 +3497,13 @@ const FIL_BARK_CLOSE = () => ({ id: 'f-bark-close', ent: 'bark', title: 'Close d
     'Both partners agree in writing to dissolve (signed, dated note)',
     'Close the Amazon US seller account after the final payout lands',
     'Pay any last bills (Firstbase, software)',
-    'Repay the loan to the UK account; nothing left to split (partner OKs it in writing, keep proof of the loan in and repayment out)',
+    'Move the Chase balance to Mercury (free ACH)',
+    'Wise (StorefrontBT Ltd profile): copy the USD account details (routing + account no.)',
+    'Mercury to Wise USD by domestic ACH: small test first, then the rest (~£8–9k), reference "Loan repayment"',
+    'In Wise: convert USD to GBP; keep it there or send to Starling (both are the Ltd). Partner OKs the repayment in writing; keep proof of the loan in and repayment out',
     'Mark Forms 8804/8805 Not required: loss-making, no taxable US income',
     'File Articles of Dissolution on wyobiz.wyo.gov',
-    'Close the Chase and Mercury accounts',
+    'Close the Chase and Mercury accounts once balances are zero (download final statements first)',
     'Cancel the Firstbase registered agent once Wyoming confirms',
     'By 15 Mar 2027: file Form 1065 marked Final, with final K-1s',
     'Write to the IRS to close the EIN (EIN, legal name, "business dissolved")',
