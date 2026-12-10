@@ -839,6 +839,91 @@
   .day-col > .card-h[draggable="true"] { cursor: grab; border-radius: 8px; }
   .day-col > .card-h[draggable="true"]:active { cursor: grabbing; }
   .day-col > .card-h.drag-over { outline: 1.5px dashed var(--border2); outline-offset: 4px; }
+
+  /* ── Filings ── */
+  .nav-fil { margin-top: 0; }
+  #navFilK.bad { color: var(--danger); font-weight: 600; }
+  .fl-list { display: flex; flex-direction: column; }
+  .fl-row { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 9px 0; cursor: pointer; }
+  .fl-row + .fl-row { border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
+  .fl-row:first-child { padding-top: 2px; }
+  .fl-row:hover .ti { text-decoration: underline; text-decoration-color: var(--border2); text-underline-offset: 3px; }
+  .fl-dt { display: flex; flex-direction: column; align-items: center; line-height: 1; padding-top: 1px; }
+  .fl-dt .m { font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .fl-dt .n { font-size: 17px; font-weight: 600; color: var(--text2); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .fl-dt.none .n { color: var(--faint); }
+  .fl-x { display: flex; flex-direction: column; gap: 3px; min-width: 0; text-align: left; }
+  .fl-x .ti { font-size: 13.5px; font-weight: 500; color: var(--text); line-height: 1.3; overflow-wrap: anywhere; }
+  .fl-x .sub { display: flex; flex-wrap: wrap; align-items: baseline; font-size: 12px; line-height: 1.35; color: var(--muted); }
+  .fl-x .sub i { font-style: normal; margin: 0 6px; color: var(--faint); }
+  .fl-x .sub b { font-weight: 500; color: var(--text2); }
+  .soon .fl-x .sub b { color: var(--warn); }
+  .hot .fl-x .sub b, .late .fl-x .sub b { color: var(--danger); font-weight: 600; }
+  .hot .fl-dt .n, .late .fl-dt .n { color: var(--danger); }
+  .fl-alert { display: block; width: 100%; text-align: left; margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--danger); background: var(--danger-bg); }
+
+  .fil .ideas-h .hdr-link + .hdr-link { margin-left: 14px; }
+  .fl-verdict { margin: -8px 0 16px; font-size: 14.5px; color: var(--text2); line-height: 1.5; }
+  .fl-verdict b { color: var(--text); font-weight: 600; }
+  .fl-verdict b.bad { color: var(--danger); }
+  .fl-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .fl-stat { padding: 12px 14px; border-radius: 12px; background: var(--s1); box-shadow: var(--ring); display: flex; flex-direction: column; gap: 4px; }
+  .fl-stat b { font-size: 24px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text); }
+  .fl-stat span { font-size: 12px; color: var(--muted); }
+  .fl-stat.bad b { color: var(--danger); }
+  .fl-stat.warn b { color: var(--warn); }
+  .fl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .fl-chips button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 500; color: var(--text2); box-shadow: inset 0 0 0 1px var(--border); }
+  .fl-chips button:hover { background: var(--hover); }
+  .fl-chips button.on { background: var(--text); color: var(--bg); box-shadow: none; }
+  .fl-chips .tg { font-size: 10px; font-weight: 600; letter-spacing: .04em; opacity: .6; }
+  .fl-chips .c { min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; display: inline-grid; place-items: center; font-size: 10.5px; font-weight: 700; background: var(--warn-bg); color: var(--warn); }
+  .fl-add { display: flex; flex-direction: column; gap: 8px; padding: 14px; margin: 10px 0; }
+  .fl-mh { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 22px 12px 8px; }
+  .fl-item { border-radius: 12px; }
+  .fl-item.open { background: var(--s1); box-shadow: var(--ring); margin: 6px 0; }
+  .fl-head { display: grid; grid-template-columns: 34px 1fr auto; gap: 14px; align-items: start; width: 100%; padding: 11px 12px; border-radius: 12px; text-align: left; }
+  .fl-head:hover { background: var(--hover); }
+  .fl-item.open .fl-head:hover { background: transparent; }
+  .fl-head .ti { font-size: 14.5px; }
+  .fl-cond { margin-left: 8px; font-size: 10.5px; font-weight: 600; color: var(--muted); padding: 1px 6px; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--border); vertical-align: 1px; white-space: nowrap; }
+  .fl-st { font-size: 11.5px; font-weight: 600; color: var(--text2); background: var(--s3); padding: 2px 8px; border-radius: 6px; white-space: nowrap; margin-top: 2px; }
+  .fl-item.closed .ti { color: var(--muted); text-decoration: line-through; }
+  .fl-body { padding: 2px 16px 16px 60px; display: flex; flex-direction: column; gap: 12px; }
+  .fl-info { font-size: 12.5px; line-height: 1.5; color: var(--text2); padding: 9px 11px; border-radius: 9px; background: var(--warn-bg); box-shadow: inset 2px 0 0 var(--warn); }
+  .fl-fields { display: flex; flex-wrap: wrap; gap: 14px; }
+  .fl-fld { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+  .fl-fld > span { font-weight: 600; color: var(--text2); }
+  .fl-fld small { font-size: 11.5px; color: var(--muted); }
+  .fl-seg { display: inline-flex; align-self: flex-start; padding: 3px; gap: 2px; border-radius: 10px; background: var(--s2); box-shadow: inset 0 0 0 1px var(--border); }
+  .fl-seg button { padding: 5px 11px; border-radius: 7px; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+  .fl-seg button.on { background: var(--s4); color: var(--text); }
+  .fl-steps { display: flex; flex-direction: column; }
+  .fl-step { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; font-size: 13.5px; line-height: 1.4; color: var(--text2); text-align: left; }
+  .fl-step:hover { color: var(--text); }
+  .fl-step .cb { width: 16px; height: 16px; flex: none; margin-top: 1px; border-radius: 5px; border: 1.5px solid var(--border2); display: grid; place-items: center; color: var(--bg); }
+  .fl-step .cb svg { width: 10px; height: 10px; }
+  .fl-step.d { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--faint); }
+  .fl-step.d .cb { background: var(--done); border-color: var(--done); }
+  .fl-note { width: 100%; resize: vertical; min-height: 44px; background: var(--s2); border: 0; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--border); padding: 9px 11px; font: inherit; font-size: 13.5px; color: var(--text); outline: none; }
+  .fl-note:focus { box-shadow: inset 0 0 0 1px var(--border2); }
+  .fl-note::placeholder { color: var(--faint); }
+  .fl-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .fl-acts .sp { flex: 1; }
+  .fl-acts a.ae-btn { text-decoration: none; }
+  .fl-del:hover { color: var(--danger); }
+  .fl-hist-h { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+  .fl-hist { list-style: none; margin: -4px 0 0; padding: 0; font-size: 12.5px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .fl-hist b { color: var(--done); font-weight: 600; }
+  .fl-hist i { font-style: normal; margin: 0 6px; color: var(--faint); }
+  .fl-foot { margin: 26px 12px 10px; font-size: 12px; color: var(--faint); line-height: 1.5; }
+  @media (max-width: 820px) {
+    .fl-stats { gap: 8px; }
+    .fl-stat { padding: 10px 11px; }
+    .fl-stat b { font-size: 20px; }
+    .fl-body { padding: 2px 12px 14px 12px; }
+    .fl-head { gap: 12px; padding: 11px 8px; }
+  }
 </style>
 </head>
 <body>
@@ -861,6 +946,9 @@
       <div id="navWeek"></div>
       <a class="nav-it nav-ideas" id="navIdeas" onclick="openIdeas()" title="Ideas (I) · drop a task here to make it an idea" ondragover="dragOverBlock(event)" ondragleave="dragLeaveBlock(event)" ondrop="dropToIdeas(event)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>Ideas<span class="k" id="navIdeasK"></span>
+      </a>
+      <a class="nav-it nav-ideas nav-fil" id="navFil" onclick="openFilings()" title="Filings: tax and company deadlines">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Filings<span class="k" id="navFilK"></span>
       </a>
       <div class="nav-sec"><span>Categories</span><span class="nav-sec-r"><button type="button" class="nav-clear" id="navCatClear" onclick="setCatFilter(null)" hidden>Show all</button><button type="button" class="nav-clear" onclick="openCatEditor()" title="Rename, recolour, hide or add categories">Edit</button></span></div>
       <div id="navCats"></div>
@@ -984,6 +1072,9 @@
         </div>
         <div class="up" id="railUp"></div>
       </section>
+
+      <!-- Filings — renderFilingsCard() fills this -->
+      <section class="card rail-sec" id="railFil"></section>
     </div>
   </aside>
 </div>
@@ -2772,10 +2863,12 @@ function setHTML(el, htm) {
 }
 
 function render() {
+  ensureFilings();
   renderTop();
   renderMain();
   renderNn();
   renderEvents();
+  renderFilingsCard();
   renderWeek();
   renderStats();
   renderPaText();
@@ -2835,6 +2928,11 @@ function renderTop() {
     if (viewDay === tk) {
       const open = getCarryTasks().filter(t => !isDone(t.id, t._home)).length;
       if (open) facts.push(`<span class="nt w" onclick="document.getElementById('earlier')?.scrollIntoView({behavior:'smooth',block:'start'})">${V2_ICO.back}${open} carried from earlier</span>`);
+    }
+    if (viewDay === tk) {
+      const nf = filLive().filter(filDue).sort(filByDue)[0];
+      const nd = nf ? filDays(nf) : null;
+      if (nf && nd <= 30) facts.push(`<span class="nt ${nd <= 14 ? 'w' : ''}" onclick="openFilings('${nf.id}')" title="Next filing">${V2_FLAG}${v2Esc(nf.title)}<span class="sub">${v2Esc(filEnt(nf.ent).short)}, ${filWhen(nd)}</span></span>`);
     }
     if (isDayOff(viewDay)) facts.push(`<span class="nt plain">Day off</span>`);
     setHTML(factsEl, facts.join(''));
@@ -3256,13 +3354,21 @@ function toggleRail() {
 // Left nav: Today count, the viewed week as a day list, category filters.
 function renderNav() {
   const tk = today();
-  const dayView = _view !== 'ideas';
+  const dayView = _view === 'day';
   const todayEl = document.getElementById('navToday');
   if (todayEl) todayEl.classList.toggle('on', dayView && viewDay === tk);
   const ideasEl = document.getElementById('navIdeas');
-  if (ideasEl) ideasEl.classList.toggle('on', !dayView);
+  if (ideasEl) ideasEl.classList.toggle('on', _view === 'ideas');
   const ideasBtn = document.getElementById('ideasBtn');
-  if (ideasBtn) ideasBtn.classList.toggle('on', !dayView);
+  if (ideasBtn) ideasBtn.classList.toggle('on', _view === 'ideas');
+  const filEl = document.getElementById('navFil');
+  if (filEl) filEl.classList.toggle('on', _view === 'filings');
+  const filK = document.getElementById('navFilK');
+  if (filK) {
+    const due = filLive().map(filDays).filter(d => d != null && d <= 30);
+    filK.textContent = due.length ? String(due.length) : '';
+    filK.classList.toggle('bad', due.some(d => d < 0));
+  }
   const ideasK = document.getElementById('navIdeasK');
   if (ideasK) ideasK.textContent = (S.ideas || []).length ? String(S.ideas.length) : '';
   const tkK = document.getElementById('navTodayK');
@@ -3300,6 +3406,307 @@ function renderNav() {
   if (clr) clr.hidden = !_catFilter;
 }
 
+// ── FILINGS: tax and company deadlines per business ──
+// S.filingEnts = [{ id, name, short, tag }]
+// S.filings = [{ id, ent, title, auth, due:'YYYY-MM-DD'|null, ext, rule + pe (period end:
+//   the due date is worked out from it), rec 'year'|'quarter'|'none',
+//   status 'todo'|'doing'|'ext'|'done', cond (only if required), info, url,
+//   steps:[...], sd:{i:true}, note, hist:[{ for, res:'done'|'notreq', at, note }] }]
+// "Mark filed" / "Not required" record the period in hist and roll the item on
+// to the next year or quarter, so nothing ever has to be re-entered.
+const FIL_RULES = {
+  m9:   [9, 0, '9 months after year end'],
+  m9d1: [9, 1, '9 months and 1 day after year end'],
+  m12:  [12, 0, '12 months after year end'],
+  m1d7: [1, 7, '1 month and 7 days after quarter end'],
+};
+var _filEnt = 'all', _filOpen = null, _filDraft = {}, _filAdd = false;
+
+function filSeed() {
+  const WY = 'https://wyobiz.wyo.gov/Business/AnnualReport.aspx';
+  const wySteps = ['Search the LLC on the Wyoming site and check its filing history', 'Confirm the company addresses', 'Declare assets located in Wyoming only', 'Submit and pay (minimum $60)', 'Download the annual report and receipt'];
+  const raSteps = ['Check Firstbase or the current registered-agent provider', 'Confirm renewal date and payment', 'Check the registered agent is still active', 'Save the invoice'];
+  const F = (o) => Object.assign({ status: 'todo', rec: 'year', cond: false, sd: {}, note: '', hist: [], steps: [] }, o);
+  return {
+    ents: [
+      { id: 'ltd', name: 'StorefrontBT Ltd', short: 'StorefrontBT Ltd', tag: 'UK' },
+      { id: 'llc', name: 'StorefrontBT LLC', short: 'StorefrontBT LLC', tag: 'US' },
+      { id: 'bark', name: 'Bark Spa LLC', short: 'Bark Spa', tag: 'US' },
+      { id: 'me', name: 'Personal', short: 'Personal', tag: 'UK · US' },
+    ],
+    filings: [
+      // UK company: dates come from the year end / VAT quarter end, set once.
+      F({ id: 'f-ltd-acc', ent: 'ltd', title: 'Annual accounts', auth: 'Companies House', rule: 'm9', pe: '2026-06-30', url: 'https://find-and-update.company-information.service.gov.uk/company/14177410', hist: [{ for: '2026-03-31', res: 'done', at: '2026-03-31', note: 'Accounts to 30 June 2025' }], steps: ['Prepare year-end accounts (or send records to the accountant)', 'Approve the accounts', 'File with Companies House', 'Save the filing confirmation'], info: 'Company no. 14177410. Year end 30 June. Late filing penalty starts at £150 and doubles if late two years running.' }),
+      F({ id: 'f-ltd-ctpay', ent: 'ltd', title: 'Corporation Tax payment', auth: 'HMRC', rule: 'm9d1', pe: '2026-06-30', url: 'https://www.gov.uk/pay-corporation-tax', steps: ['Get the Corporation Tax figure from the accounts', 'Pay HMRC using the 17-character payment reference', 'Save the payment confirmation'], info: 'Interest runs on late payment from the day after it is due.' }),
+      F({ id: 'f-ltd-ct600', ent: 'ltd', title: 'Corporation Tax return (CT600)', auth: 'HMRC', rule: 'm12', pe: '2026-06-30', url: 'https://www.gov.uk/company-tax-returns', steps: ['Prepare the CT600 with accounts and computations', 'File online with HMRC', 'Save the submission receipt'], info: '£100 penalty the day after the deadline, more after 3 and 6 months.' }),
+      F({ id: 'f-ltd-cs', ent: 'ltd', title: 'Confirmation statement', auth: 'Companies House', due: '2027-06-29', url: 'https://find-and-update.company-information.service.gov.uk/company/14177410', hist: [{ for: '2026-06-29', res: 'done', at: '2026-06-15', note: 'Statement dated 15 June 2026' }], steps: ['Check officers, shareholders, SIC code and registered address', 'File and pay £50', 'Save the confirmation'], info: 'Review date 15 June each year; due within 14 days.' }),
+      F({ id: 'f-ltd-vat', ent: 'ltd', title: 'VAT return', auth: 'HMRC', rule: 'm1d7', pe: '2026-12-31', rec: 'quarter', url: 'https://www.gov.uk/vat-returns', steps: ['Reconcile Amazon sales and purchase invoices for the quarter', 'Submit through Making Tax Digital software', 'Pay HMRC (clear funds by the due date)', 'Save the submission receipt'], info: 'Quarters end March, June, September, December. Late returns build penalty points; late payment also adds interest.' }),
+      // StorefrontBT LLC (single-member, Wyoming)
+      F({ id: 'f-llc-5472', ent: 'llc', title: 'Form 5472 + pro forma 1120', auth: 'IRS', due: '2027-04-15', ext: '2027-10-15', cond: true, url: 'https://www.irs.gov/forms-pubs/about-form-5472', steps: ['Download annual bank statements', 'Identify money moved between you and the LLC', 'Identify business expenses paid personally', 'Decide if reportable transactions occurred', 'Prepare and send the forms (fax or post), or file Form 7004 to extend', 'Save the fax or postal confirmation'], info: 'Missing a required Form 5472 costs $25,000. No sales does not mean no filing: any money moved in or out counts.' }),
+      F({ id: 'f-llc-wy', ent: 'llc', title: 'Wyoming annual report', auth: 'Wyoming SOS', due: '2027-08-01', url: WY, steps: wySteps, info: 'Filing ID 2022-001150535, formed 19 Aug 2022.', hist: [{ for: '2026-08-01', res: 'done', at: '2026-07-14', note: 'Signed 14 July 2026' }] }),
+      F({ id: 'f-llc-ra', ent: 'llc', title: 'Registered agent renewal', auth: 'Registered agent', due: null, steps: raSteps, info: 'Separate from the Wyoming annual report. Renewal date not yet confirmed.' }),
+      // Bark Spa LLC (partnership, Wyoming)
+      F({ id: 'f-bark-1065', ent: 'bark', title: 'Form 1065 + partner K-1s', auth: 'IRS', due: '2027-03-15', ext: '2027-09-15', cond: true, url: 'https://www.irs.gov/forms-pubs/about-form-1065', steps: ['Download Chase and Mercury statements', 'Download Amazon annual transaction reports', 'Check income, expenses and inventory', 'Decide if a return is required (dormant rule)', 'Prepare and file, or file Form 7004 to extend', 'Send K-1s to both partners', 'Save the filing confirmation'], info: 'Late penalty is charged per partner, per month. If genuinely no income and no deductible expenses it may not be required: bank interest and agent fees still count.' }),
+      F({ id: 'f-bark-8804', ent: 'bark', title: 'Forms 8804 / 8805 withholding', auth: 'IRS', due: '2027-03-15', ext: '2027-09-15', cond: true, url: 'https://www.irs.gov/forms-pubs/about-form-8804', steps: ['Check for US effectively connected income allocated to foreign partners', 'If so, file 8804 and 8805 (8813 for quarterly payments)', 'Otherwise note why not required'], info: 'Applies when a partnership has US business income and foreign partners.' }),
+      F({ id: 'f-bark-wy', ent: 'bark', title: 'Wyoming annual report', auth: 'Wyoming SOS', due: '2027-08-01', url: WY, steps: wySteps, info: 'Filing ID 2024-001502281, formed 7 Aug 2024. Wyoming shows Active, tax and agent standing Good (checked 10 Dec 2026).' }),
+      F({ id: 'f-bark-ra', ent: 'bark', title: 'Registered agent renewal', auth: 'Firstbase (FBRA LLC)', due: '2027-08-07', url: 'https://app.firstbase.io', steps: raSteps, info: 'Agent: FBRA LLC via Firstbase, 1023 E Lincolnway, Cheyenne, appointed 7 Aug 2024. Date estimated from the formation anniversary: check Firstbase billing and correct it.' }),
+      // Personal
+      F({ id: 'f-me-sa', ent: 'me', title: 'Self Assessment + balancing payment', auth: 'HMRC', due: '2027-01-31', cond: true, url: 'https://www.gov.uk/log-in-file-self-assessment-tax-return', steps: ['Gather salary and dividend figures from StorefrontBT Ltd', 'Include LLC income (check UK treatment)', 'File online', 'Pay the balance and first payment on account'], info: '£100 penalty the day after the deadline, then daily penalties after 3 months.' }),
+      F({ id: 'f-me-poa', ent: 'me', title: 'Second payment on account', auth: 'HMRC', due: '2027-07-31', cond: true, url: 'https://www.gov.uk/pay-self-assessment-tax-bill', steps: ['Check the amount in your HMRC account', 'Pay HMRC'] }),
+      F({ id: 'f-me-1040nr', ent: 'me', title: 'US Form 1040-NR', auth: 'IRS', due: '2027-06-15', cond: true, url: 'https://www.irs.gov/forms-pubs/about-form-1040-nr', steps: ['Check for US-source or effectively connected income (past FBA, US inventory)', 'If required, prepare with a US accountant', 'File, or note why not required'] }),
+      // One-off checks to settle
+      F({ id: 'f-chk-uk', ent: 'me', title: 'Confirm UK tax treatment of both LLCs', auth: 'Accountant', due: null, rec: 'none', steps: ['Ask a UK accountant how HMRC treats StorefrontBT LLC and Bark Spa LLC', 'Note any personal reporting needed'] }),
+      F({ id: 'f-chk-states', ent: 'bark', title: 'Review other US state obligations', auth: 'Accountant', due: null, rec: 'none', cond: true, steps: ['Check where Amazon held inventory historically', 'Check sales tax / franchise tax exposure in those states'] }),
+      F({ id: 'f-chk-ids', ent: 'me', title: 'Collect EINs and past IRS receipts', auth: 'Records', due: null, rec: 'none', steps: ['StorefrontBT LLC EIN', 'Bark Spa LLC EIN', 'StorefrontBT 2025 IRS filing proof', 'Bark Spa 2025 IRS filing proof', 'Previous US accountant details'] }),
+    ],
+  };
+}
+// First run seeds the list (fixed ids, so two devices seeding agree).
+function ensureFilings() {
+  if (Array.isArray(S.filings) && Array.isArray(S.filingEnts)) return;
+  const s = filSeed();
+  if (!Array.isArray(S.filingEnts)) S.filingEnts = s.ents;
+  if (!Array.isArray(S.filings)) S.filings = s.filings;
+  saveLocal();
+}
+
+function filAddMonths(ds, n) {
+  const [y, m, d] = ds.split('-').map(Number);
+  const isLast = new Date(y, m, 0).getDate() === d;
+  const t = new Date(y, m - 1 + n, 1);
+  const dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+  return toDateStr(new Date(t.getFullYear(), t.getMonth(), isLast ? dim : Math.min(d, dim)));
+}
+function filAddDays(ds, n) { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() + n); return toDateStr(d); }
+function filBase(f) {
+  if (f.rule && FIL_RULES[f.rule]) { if (!f.pe) return null; const r = FIL_RULES[f.rule]; return filAddDays(filAddMonths(f.pe, r[0]), r[1]); }
+  return f.due || null;
+}
+function filDue(f) { return (f.status === 'ext' && f.ext) ? f.ext : filBase(f); }
+function filDays(f) { const ds = filDue(f); return ds ? Math.round((new Date(ds + 'T12:00:00') - new Date(today() + 'T12:00:00')) / 864e5) : null; }
+function filTone(d) { return d == null ? '' : d < 0 ? 'late' : d <= 14 ? 'hot' : d <= 45 ? 'soon' : ''; }
+function filWhen(d) {
+  if (d == null) return '';
+  if (d < 0) return `${-d} day${d === -1 ? '' : 's'} overdue`;
+  if (d === 0) return 'due today';
+  if (d === 1) return 'due tomorrow';
+  if (d <= 60) return `in ${d} days`;
+  return `in ${Math.round(d / 30.44)} months`;
+}
+function filGet(id) { return (S.filings || []).find(f => f.id === id); }
+function filEnt(id) { return (S.filingEnts || []).find(e => e.id === id) || { id, name: id || 'Other', short: id || 'Other', tag: '' }; }
+function filLive() { return (S.filings || []).filter(f => f.status !== 'done'); }
+const filByDue = (a, b) => (filDue(a) || '9999').localeCompare(filDue(b) || '9999');
+function filTile(ds) {
+  if (!ds) return `<div class="fl-dt none"><span class="m">Date</span><span class="n">?</span></div>`;
+  const dd = new Date(ds + 'T12:00:00');
+  return `<div class="fl-dt"><span class="m">${fmtDate(dd, { month: 'short' })}</span><span class="n">${dd.getDate()}</span></div>`;
+}
+function filShort(ds) { return ds ? fmtDate(new Date(ds + 'T12:00:00'), { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+
+// Rail card under Coming up: the next few deadlines and what needs a date.
+function renderFilingsCard() {
+  const el = document.getElementById('railFil');
+  if (!el) return;
+  const live = filLive();
+  const dated = live.filter(filDue).sort(filByDue);
+  const undated = live.length - dated.length;
+  const late = dated.filter(f => filDays(f) < 0).length;
+  const rows = dated.slice(0, 4).map(f => {
+    const d = filDays(f);
+    return `<div class="fl-row ${filTone(d)}" onclick="openFilings('${f.id}')">
+      ${filTile(filDue(f))}
+      <div class="fl-x"><span class="ti">${v2Esc(f.title)}</span><span class="sub">${v2Esc(filEnt(f.ent).short)}<i>·</i><b>${filWhen(d)}</b></span></div>
+    </div>`;
+  }).join('');
+  setHTML(el, `<h3>Filings <span class="right"><button class="add" type="button" onclick="openFilings()">View all</button></span></h3>
+    ${late ? `<button type="button" class="fl-alert" onclick="openFilings()">${late} overdue. Open filings</button>` : ''}
+    <div class="fl-list">${rows || '<div class="up-empty">No dated filings yet.</div>'}</div>
+    ${undated ? `<button class="later" type="button" onclick="openFilings()">${undated} still need a date</button>` : ''}`);
+}
+
+function openFilings(id) {
+  _view = 'filings';
+  if (id) { _filOpen = id; _filEnt = 'all'; }
+  render();
+  if (id) document.getElementById('fl-' + id)?.scrollIntoView({ block: 'center' });
+  else window.scrollTo(0, 0);
+}
+function toggleFil(id) { _filOpen = _filOpen === id ? null : id; render(); }
+function setFilEnt(id) { _filEnt = id; render(); }
+
+function filDetailHtml(f) {
+  const r = f.rule && FIL_RULES[f.rule];
+  const dateField = r
+    ? `<label class="fl-fld"><span>${f.rec === 'quarter' ? 'Quarter end' : 'Year end'}</span><input class="ae-date" type="date" value="${f.pe || ''}" onchange="setFil('${f.id}','pe',this.value)"><small>Due ${r[2]}${f.pe ? `: ${filShort(filBase(f))}` : ''}</small></label>`
+    : `<label class="fl-fld"><span>Due</span><input class="ae-date" type="date" value="${f.due || ''}" onchange="setFil('${f.id}','due',this.value)"></label>`;
+  const extField = f.ext !== undefined ? `<label class="fl-fld"><span>Extended deadline</span><input class="ae-date" type="date" value="${f.ext || ''}" onchange="setFil('${f.id}','ext',this.value)"><small>If an extension is filed</small></label>` : '';
+  const st = f.status || 'todo';
+  const seg = [['todo', 'To do'], ['doing', 'In progress']].concat(f.ext ? [['ext', 'Extension filed']] : [])
+    .map(([k, l]) => `<button type="button" class="${st === k ? 'on' : ''}" onclick="setFil('${f.id}','status','${k}')">${l}</button>`).join('');
+  const sd = f.sd || {};
+  const steps = (f.steps || []).map((s, i) => `<button type="button" class="fl-step ${sd[i] ? 'd' : ''}" onclick="filStep('${f.id}',${i})"><span class="cb">${sd[i] ? V2_CHECK : ''}</span><span>${v2Esc(s)}</span></button>`).join('');
+  const nk = 'fn-' + f.id;
+  const note = _filDraft[nk] !== undefined ? _filDraft[nk] : (f.note || '');
+  const hist = (f.hist || []).slice().reverse().map(h => `<li><b>${h.res === 'notreq' ? 'Not required' : 'Filed'}</b>${h.for ? ` for ${filShort(h.for)}` : ''}<i>·</i>${filShort(h.at)}${h.note ? `<i>·</i>${v2Esc(h.note)}` : ''}</li>`).join('');
+  return `<div class="fl-body">
+    ${f.info ? `<div class="fl-info">${v2Esc(f.info)}</div>` : ''}
+    <div class="fl-fields">${dateField}${extField}</div>
+    <div class="fl-seg">${seg}</div>
+    ${steps ? `<div class="fl-steps">${steps}</div>` : ''}
+    <textarea id="${nk}" class="fl-note" rows="2" placeholder="Notes, confirmation number, who is doing it&hellip;" oninput="_filDraft['${nk}']=this.value" onchange="filNote('${f.id}',this.value)">${v2Esc(note)}</textarea>
+    <div class="fl-acts">
+      ${f.url ? `<a class="ae-btn" href="${f.url}" target="_blank" rel="noopener">Open portal &#8599;</a>` : ''}
+      ${f.custom ? `<button type="button" class="ae-btn fl-del" onclick="delFil('${f.id}')">Delete</button>` : ''}
+      <span class="sp"></span>
+      <button type="button" class="ae-btn" onclick="closeFil('${f.id}','notreq')" title="Records why, then rolls on to the next period">Not required</button>
+      <button type="button" class="qa-btn" onclick="closeFil('${f.id}','done')">${f.rec === 'none' ? 'Mark done' : 'Mark filed'}</button>
+    </div>
+    ${hist ? `<div class="fl-hist-h">History</div><ul class="fl-hist">${hist}</ul>` : ''}
+  </div>`;
+}
+function filRowHtml(f) {
+  const ds = filDue(f), d = filDays(f), open = _filOpen === f.id;
+  const steps = (f.steps || []).length, stepsDone = Object.keys(f.sd || {}).length;
+  const when = f.status === 'done' ? 'done' : ds ? filWhen(d) : (f.rule ? `set the ${f.rec === 'quarter' ? 'quarter' : 'year'} end` : f.rec === 'none' ? 'to sort' : 'set a date');
+  const pill = f.status === 'doing' ? '<span class="fl-st">In progress</span>' : f.status === 'ext' ? '<span class="fl-st">Extended</span>' : '';
+  return `<div class="fl-item ${open ? 'open' : ''} ${filTone(d)} ${f.status === 'done' ? 'closed' : ''}" id="fl-${f.id}">
+    <button type="button" class="fl-head" onclick="toggleFil('${f.id}')" aria-expanded="${open}">
+      ${f.rec === 'none' && !ds ? `<div class="fl-dt none"><span class="m">Check</span><span class="n">&middot;</span></div>` : filTile(ds)}
+      <span class="fl-x">
+        <span class="ti">${v2Esc(f.title)}${f.cond ? '<span class="fl-cond">If required</span>' : ''}</span>
+        <span class="sub"><span>${v2Esc(filEnt(f.ent).name)}</span><i>·</i><span>${v2Esc(f.auth || '')}</span><i>·</i><b>${when}</b>${stepsDone ? `<i>·</i><span>${stepsDone}/${steps} steps</span>` : ''}</span>
+      </span>
+      ${pill}
+    </button>
+    ${open ? filDetailHtml(f) : ''}
+  </div>`;
+}
+
+function renderFilingsInto(el) {
+  const ae = document.activeElement;
+  const keep = ae && el.contains(ae) && ae.id ? { id: ae.id, a: ae.selectionStart, b: ae.selectionEnd } : null;
+  const ents = S.filingEnts || [];
+  const all = (S.filings || []).filter(f => _filEnt === 'all' || f.ent === _filEnt);
+  const live = all.filter(f => f.status !== 'done');
+  const dated = live.filter(filDue).sort(filByDue);
+  const undated = live.filter(f => !filDue(f));
+  const closed = all.filter(f => f.status === 'done');
+  const late = dated.filter(f => filDays(f) < 0);
+  const soon = dated.filter(f => { const d = filDays(f); return d >= 0 && d <= 30; });
+  const next = dated.find(f => filDays(f) >= 0);
+  const verdict = late.length
+    ? `<b class="bad">${v2Esc(late[0].title)}${late.length > 1 ? ` and ${late.length - 1} more` : ''} overdue.</b> Deal with ${late.length > 1 ? 'these' : 'this'} first.`
+    : next ? `${soon.length ? '' : 'Nothing due in the next 30 days. '}Next: <b>${v2Esc(next.title)}</b>, ${v2Esc(filEnt(next.ent).short)}, ${filWhen(filDays(next))} (${filShort(filDue(next))}).`
+    : 'Nothing dated yet.';
+
+  let list = '', lastM = '';
+  for (const f of dated) {
+    const dd = new Date(filDue(f) + 'T12:00:00');
+    const m = fmtDate(dd, { month: 'long', year: 'numeric' });
+    if (m !== lastM) { list += `<div class="fl-mh">${m}</div>`; lastM = m; }
+    list += filRowHtml(f);
+  }
+  if (undated.length) list += `<div class="fl-mh">Needs a date or a check</div>` + undated.map(filRowHtml).join('');
+  if (closed.length) list += `<div class="fl-mh">Done</div>` + closed.map(filRowHtml).join('');
+
+  const chips = [['all', 'All']].concat(ents.map(e => [e.id, e.name, e.tag]))
+    .map(([id, n, tag]) => {
+      const c = (S.filings || []).filter(f => f.status !== 'done' && (id === 'all' || f.ent === id) && filDays(f) != null && filDays(f) <= 30).length;
+      return `<button type="button" class="${_filEnt === id ? 'on' : ''}" onclick="setFilEnt('${id}')">${v2Esc(n)}${tag ? `<span class="tg">${v2Esc(tag)}</span>` : ''}${c ? `<span class="c">${c}</span>` : ''}</button>`;
+    }).join('');
+
+  const addForm = _filAdd ? `<div class="card fl-add">
+      <input id="flAddT" class="ae-inp" type="text" placeholder="What has to be filed or paid" onkeydown="if(event.key==='Enter')addFil()">
+      <div class="ae-row">
+        <select id="flAddE" class="qa-sel">${ents.map(e => `<option value="${e.id}" ${_filEnt === e.id ? 'selected' : ''}>${v2Esc(e.name)}</option>`).join('')}</select>
+        <input id="flAddD" class="ae-date" type="date" style="flex:1">
+        <select id="flAddR" class="qa-sel"><option value="year">Every year</option><option value="quarter">Every quarter</option><option value="none">Once</option></select>
+      </div>
+      <div class="ae-row" style="justify-content:flex-end"><button type="button" class="ae-btn" onclick="_filAdd=false;render()">Cancel</button><button type="button" class="qa-btn" onclick="addFil()">Add</button></div>
+    </div>` : '';
+
+  el.innerHTML = `<section class="ideas fil">
+    <div class="ideas-h"><h1>Filings</h1><button type="button" class="hdr-link" onclick="_filAdd=!_filAdd;render();document.getElementById('flAddT')?.focus()">+ Add</button><button type="button" class="hdr-link" onclick="goThisWeek()">Back to today</button></div>
+    <p class="fl-verdict">${verdict}</p>
+    <div class="fl-stats">
+      <div class="fl-stat ${late.length ? 'bad' : ''}"><b>${late.length}</b><span>Overdue</span></div>
+      <div class="fl-stat ${soon.length ? 'warn' : ''}"><b>${soon.length}</b><span>Due in 30 days</span></div>
+      <div class="fl-stat"><b>${undated.length}</b><span>Need a date or check</span></div>
+    </div>
+    <div class="fl-chips">${chips}</div>
+    ${addForm}
+    <div class="fl-all">${list || '<div class="idea-empty">Nothing here.</div>'}</div>
+    <p class="fl-foot">Dates follow the standard HMRC, Companies House, IRS and Wyoming schedules. Items marked &ldquo;If required&rdquo; depend on what happened that year; check with an accountant if unsure.</p>
+  </section>`;
+  document.title = 'Filings · Daily OS';
+  if (keep) {
+    const f = document.getElementById(keep.id);
+    if (f) { f.focus(); try { f.setSelectionRange(keep.a, keep.b); } catch (e) {} }
+  }
+}
+
+function setFil(id, k, v) {
+  const f = filGet(id); if (!f) return;
+  if (k === 'pe' || k === 'due' || k === 'ext') {
+    f[k] = v || null;
+    // Setting the year end on one UK company item fills the others still blank.
+    if (k === 'pe' && v && f.rec === 'year') for (const o of S.filings) if (o !== f && o.ent === f.ent && o.rule && o.rec === 'year' && !o.pe) o.pe = v;
+  } else f[k] = v;
+  save(); render();
+}
+// Notes save quietly (no re-render) so a click on a button right after typing still lands.
+function filNote(id, v) {
+  const f = filGet(id); if (!f) return;
+  f.note = v; delete _filDraft['fn-' + id];
+  save();
+}
+function filStep(id, i) {
+  const f = filGet(id); if (!f) return;
+  f.sd = f.sd || {};
+  if (f.sd[i]) delete f.sd[i]; else { f.sd[i] = true; if ((f.status || 'todo') === 'todo') f.status = 'doing'; }
+  save(); render();
+}
+function closeFil(id, res) {
+  const f = filGet(id); if (!f) return;
+  const nk = 'fn-' + id;
+  const inp = document.getElementById(nk);
+  if (inp) f.note = inp.value;
+  delete _filDraft[nk];
+  if (res === 'notreq' && !(f.note || '').trim()) {
+    toast('Write one line in the notes on why it isn’t required, then press Not required again.');
+    document.getElementById(nk)?.focus();
+    return;
+  }
+  const forDate = filDue(f);
+  withUndo(`${f.title}: ${res === 'done' ? (f.rec === 'none' ? 'done' : 'filed') : 'not required'}${f.rec !== 'none' ? '. Next one is set up.' : ''}`, () => {
+    f.hist = (f.hist || []).concat({ for: forDate, res, at: today(), note: (f.note || '').trim() });
+    f.note = ''; f.sd = {}; f.status = 'todo';
+    if (f.rec === 'none') f.status = 'done';
+    else {
+      const n = f.rec === 'quarter' ? 3 : 12;
+      if (f.rule) { if (f.pe) f.pe = filAddMonths(f.pe, n); }
+      else f.due = filAddMonths(f.due || today(), n);
+      if (f.ext) f.ext = filAddMonths(f.ext, n);
+    }
+    _filOpen = null;
+    save(); render();
+  });
+}
+function addFil() {
+  const t = (document.getElementById('flAddT')?.value || '').trim();
+  if (!t) { document.getElementById('flAddT')?.focus(); return; }
+  const f = { id: 'f' + uid(), custom: true, ent: document.getElementById('flAddE').value, title: t, auth: '', due: document.getElementById('flAddD').value || null,
+    rec: document.getElementById('flAddR').value, status: 'todo', cond: false, sd: {}, note: '', hist: [], steps: [] };
+  S.filings.push(f);
+  _filAdd = false; _filOpen = f.id;
+  save(); render();
+}
+function delFil(id) {
+  const f = filGet(id); if (!f) return;
+  withUndo(`Deleted "${f.title}"`, () => { S.filings = S.filings.filter(x => x.id !== id); save(); render(); });
+}
+
 function renderMain() {
   const el = document.getElementById('main');
   if (!el) return;
@@ -3308,8 +3715,9 @@ function renderMain() {
   renderCountdownHero();
 
   const app = document.getElementById('app');
-  if (app) app.classList.toggle('view-ideas', _view === 'ideas');
+  if (app) app.classList.toggle('view-ideas', _view !== 'day');
   if (_view === 'ideas') { renderIdeasInto(el); return; }
+  if (_view === 'filings') { renderFilingsInto(el); return; }
 
   let htm = syncKey() ? '' : `<div class="sync-warn"><b>This device isn&rsquo;t synced.</b> Tasks from your phone won&rsquo;t show here, and anything you add stays on this device.<button type="button" onclick="openSyncSetup()">Connect</button></div>`;
   htm += renderNowBlock(viewDay);
