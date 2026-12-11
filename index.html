@@ -5363,7 +5363,8 @@ async function fetchVersionTag() {
   try {
     const res = await fetch(location.pathname + '?_v=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
     if (!res.ok || res.type !== 'basic') return null;  // ignore non-200 and cross-origin (captive-portal) responses
-    return res.headers.get('etag') || res.headers.get('last-modified');
+    const v = res.headers.get('etag') || res.headers.get('last-modified');
+    return v ? v.replace(/^W\//, '') : v;  // gzip copies carry a weak W/ tag for the same build
   } catch { return null; }
 }
 

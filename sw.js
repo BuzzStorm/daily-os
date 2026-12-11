@@ -17,7 +17,9 @@ self.addEventListener('activate', (e) => {
 });
 
 // A deploy changes the page's ETag / Last-Modified; compare to spot one.
-const versionOf = (res) => res && (res.headers.get('etag') || res.headers.get('last-modified'));
+// The CDN sends a weak ETag (W/"…") on gzip responses and a strong one otherwise,
+// for the same build: strip W/ so that difference never reads as a new deploy.
+const versionOf = (res) => { const v = res && (res.headers.get('etag') || res.headers.get('last-modified')); return v ? v.replace(/^W\//, '') : v; };
 
 // The page being launched may not exist as a client yet when the background
 // fetch lands, so keep trying it by id for a few seconds; other open pages get
