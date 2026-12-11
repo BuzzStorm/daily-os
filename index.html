@@ -815,6 +815,35 @@
   .nav-ideas.drag-over { background: var(--s3); outline: 1.5px dashed var(--border2); outline-offset: -2px; }
 
   /* business blocks */
+  /* ── BOARD: every category is a card ── */
+  /* Cards sit in rows of two; both cards in a row share one height, add box pinned to the bottom. */
+  .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  .board.one, .board > .sd-empty { grid-template-columns: minmax(0, 1fr); }
+  .board > .grp:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  @media (max-width: 959px) { .board { grid-template-columns: minmax(0, 1fr); } .board > .grp:last-child:nth-child(odd) { grid-column: auto; } }
+  .board > .grp { display: flex; flex-direction: column; }
+  .board > .grp.shut { align-self: start; }
+  .board > .grp > .grp-bw { flex: 1; }
+  .board .grp-b { display: flex; flex-direction: column; }
+  .board .grp-b > .bk-add.in-grp { margin-top: auto; }
+  .board .grp.card { background: linear-gradient(180deg, color-mix(in srgb, var(--gc) 8%, transparent), transparent 72px), var(--s1); transition: box-shadow .2s, opacity .2s, scale .2s; }
+  .board .grp.card::before { content: ''; position: absolute; left: 18px; right: 18px; top: 0; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gc) 55%, transparent), transparent); opacity: .7; }
+  .board .grp-dot { width: 8px; height: 8px; background: var(--gc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gc) 18%, transparent); }
+  .board .grp-h { gap: 10px; padding: 12px 12px 8px 14px; font-size: 14px; letter-spacing: -.005em; }
+  .board .grp-chev { margin-left: auto; color: var(--faint); opacity: .7; }
+  .board .grp-u { margin-left: auto; }
+  .board .grp-u + .grp-chev { margin-left: 8px; }
+  .grp.lifting { opacity: .45; scale: .98; }
+  .grp-bw { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .3s cubic-bezier(.2,.8,.2,1); }
+  .grp-bw > .grp-b { min-height: 0; overflow: clip; overflow-clip-margin: 6px; transition: opacity .25s; }
+  .grp.shut .grp-bw { grid-template-rows: 0fr; }
+  .grp.shut .grp-bw > .grp-b { opacity: 0; }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: no-preference) { .board.enter .grp { animation: cardIn .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 55ms); } }
+  .board .sd-empty { flex: 1; padding: 28px; }
+  .board-add { margin-top: 14px; }
+  .board-add .bk-add { border: 1px dashed var(--border); border-radius: var(--r); padding: 11px 12px 11px 18px; }
+  .board-add .bk-add.focused { border-style: solid; border-color: var(--border2); background: var(--s1); }
   .grp { padding: 4px 8px 8px; }
   .grp.shut { padding-bottom: 4px; }
   .grp.drag-over { box-shadow: var(--ring), var(--shadow), inset 0 0 0 1.5px var(--border2); }
@@ -3360,7 +3389,7 @@ function colQuickAdd(col, inp, forceCat) {
   const res = addTaskFromText(text, { zone: 'list', cat });
   if (!res) return;
   if (urgent && res.id) { if (!S.flags) S.flags = {}; S.flags[res.kind === 'recurring' ? res.id + '@' + today() : res.id] = true; save(); render(); }
-  const newInp = forceCat ? document.querySelector(`.grp[data-cat="${forceCat}"] .bk-add-inp`) : document.querySelector(`.list[data-col="${col}"] > .bk-add .bk-add-inp`);
+  const newInp = forceCat ? document.querySelector(`.grp[data-cat="${forceCat}"] .bk-add-inp`)  : (document.querySelector('.board-add .bk-add-inp') || document.querySelector(`.list[data-col="${col}"] > .bk-add .bk-add-inp`));
   if (newInp) newInp.focus();
   setTimeout(() => { _lastAddedTaskId = null; }, 1600);
 }
@@ -3911,7 +3940,10 @@ var _grpClosed = (() => { try { return JSON.parse(localStorage.getItem('dailyOS_
 function toggleGrp(cat) {
   if (_grpClosed[cat]) delete _grpClosed[cat]; else _grpClosed[cat] = true;
   try { localStorage.setItem('dailyOS_v2_grp', JSON.stringify(_grpClosed)); } catch {}
-  render();
+  const el = document.querySelector(`.grp[data-cat="${CSS.escape(cat)}"]`);
+  if (!el) return render();
+  el.classList.toggle('shut', !!_grpClosed[cat]);
+  el.querySelector('.grp-h')?.setAttribute('aria-expanded', String(!_grpClosed[cat]));
 }
 // One block per business category that has tasks today (incl. carried ones),
 // in the category order from the editor. Open first, done last, carries after.
@@ -3942,33 +3974,83 @@ function doneFold(k, rows, n) {
 }
 var _noteOpen = {};
 function toggleNote(id) { if (_noteOpen[id]) delete _noteOpen[id]; else _noteOpen[id] = true; render(); }
-function bizGroupsHtml(ct, cc, day, inDoneGroup) {
+const GRP_CHEV = '<svg class="grp-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+// One card per category that has tasks on this day (incl. carried ones), in the
+// category order from the editor. Returns [{ id, html, w }]; w is a rough height
+// used to balance the two board columns. `__ORD__` is filled in by boardHtml.
+function grpCards(ct, cc, day, inDoneGroup) {
   const order = allCats();
   const ids = [...new Set([...ct, ...cc].map(t => t.cat || ''))]
     .sort((a, b) => { const i = order.indexOf(a), j = order.indexOf(b); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); });
-  let h = '';
-  for (const id of ids) {
+  return ids.map(id => {
     const gt = ct.filter(t => (t.cat || '') === id), gc = cc.filter(t => (t.cat || '') === id);
     const open = gt.filter(t => !inDoneGroup(t.id, day)).sort(byFlag(day)), done = gt.filter(t => inDoneGroup(t.id, day));
     const cOpen = gc.filter(t => !inDoneGroup(t.id, t._home)).sort(byFlag(day)), cDone = gc.filter(t => inDoneGroup(t.id, t._home));
-    const total = gt.length + gc.length, left = open.length + cOpen.length;
     const urgent = open.filter(t => isFlagged(t, day)).length + cOpen.filter(t => isFlagged(t, t._home)).length;
     const shut = !!_grpClosed[id];
-    const key = v2Esc(id);
-    h += `<div class="grp card${shut ? ' shut' : ''}" data-col="biz" data-cat="${key}" ondragover="grpOver(event,'${key}')" ondragleave="dragLeaveBlock(event)" ondrop="event.stopPropagation();grpDrop(event,'${key}')">
-      <button type="button" class="grp-h" draggable="true" title="Drag to reorder" ondragstart="_grpDrag='${key}';event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain','grp')" ondragend="_grpDrag=null" onclick="toggleGrp('${key}')" aria-expanded="${!shut}">
-        <svg class="grp-chev" style="color:${catColor(id)}" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-        <span class="grp-n">${v2Esc(catName(id) || 'Other')}</span>
-        ${urgent ? `<span class="grp-u">${urgent} urgent</span>` : ''}      </button>
-      ${shut ? '' : `<div class="grp-b">
+    const key = v2Esc(id), col = catCol(id), name = v2Esc(catName(id) || 'Other');
+    const nDone = done.length + cDone.length;
+    const notes = [...open, ...cOpen].filter(t => t.notes).length;
+    const w = shut ? 1 : 1.6 + open.length + cOpen.length + notes * .5 + (nDone ? .6 : 0);
+    const html = `<div class="grp card k-${col}${shut ? ' shut' : ''}" style="--gc:${catColor(id)};__ORD__" data-col="${col}" data-cat="${key}" ondragover="grpOver(event,'${key}')" ondragleave="dragLeaveBlock(event)" ondrop="event.stopPropagation();grpDrop(event,'${key}')">
+      <button type="button" class="grp-h" draggable="true" title="Drag to reorder" ondragstart="_grpDrag='${key}';event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain','grp');this.closest('.grp').classList.add('lifting')" ondragend="_grpDrag=null;this.closest('.grp')?.classList.remove('lifting')" onclick="toggleGrp('${key}')" aria-expanded="${!shut}">
+        <span class="grp-dot"></span><span class="grp-n">${name}</span>
+        ${urgent ? `<span class="grp-u">${urgent} urgent</span>` : ''}${GRP_CHEV}
+      </button>
+      <div class="grp-bw"><div class="grp-b">
         ${open.map(t => sdTaskRow(t, 'list', {})).join('')}
         ${cOpen.map(t => sdTaskRow(t, t._zone || 'list', { carry: true })).join('')}
-        ${doneFold('g:' + id, done.map(t => sdTaskRow(t, 'list', {})).join('') + cDone.map(t => sdTaskRow(t, t._zone || 'list', { carry: true })).join(''), done.length + cDone.length)}
-        ${addBoxHtml('list', `Add to ${v2Esc(catName(id) || 'Other')}&hellip;`, 'biz', key)}
-      </div>`}
+        ${doneFold('g:' + id, done.map(t => sdTaskRow(t, 'list', {})).join('') + cDone.map(t => sdTaskRow(t, t._zone || 'list', { carry: true })).join(''), nDone)}
+        ${addBoxHtml('list', `Add to ${name}&hellip;`, col, key)}
+      </div></div>
     </div>`;
+    return { id, html, w };
+  });
+}
+// The day as one board: every category (Life included) is its own card, in two
+// balanced columns on wide screens and one column (same order) on narrow ones.
+var _boardSeen = null, _lastPick = null;
+function boardHtml(day) {
+  const isToday = day === today();
+  const tasks = listTasks(day);
+  const carries = isToday ? getCarryTasks() : [];
+  const inDoneGroup = (id, d) => isDone(id, d) !== !!(_hold && _hold[id]);
+  const cards = [];
+  if (NN.length && !isWeekend(day)) {
+    const nnDone = S.done[day] || {};
+    const shut = !!_grpClosed.__nn;
+    const rows = NN.filter(n => !nnDone[n.link]).map(n => nnRow(n, false)).join('') + NN.filter(n => nnDone[n.link]).map(n => nnRow(n, true)).join('');
+    cards.push({ id: '__nn', w: shut ? 1 : 1.2 + NN.length, html: `<div class="grp card k-biz${shut ? ' shut' : ''}" style="--gc:var(--biz);__ORD__" data-cat="__nn">
+      <button type="button" class="grp-h" onclick="toggleGrp('__nn')" aria-expanded="${!shut}"><span class="grp-dot"></span><span class="grp-n">Daily</span>${GRP_CHEV}</button>
+      <div class="grp-bw"><div class="grp-b">${rows}</div></div></div>` });
   }
-  return h;
+  cards.push(...grpCards(tasks, carries, day, inDoneGroup));
+  const enter = _boardSeen !== day;
+  _boardSeen = day;
+  const cardsHtml = cards.map((c, i) => c.html.replace('__ORD__', `--i:${i}`)).join('');
+  const cats = visibleCats();
+  const pick = cats.includes(_lastPick) ? _lastPick : cats[0];
+  const picker = `<select class="bk-cat" onclick="event.stopPropagation()" onchange="_lastPick=this.value" aria-label="Category">${cats.map(id => `<option value="${v2Esc(id)}"${id === pick ? ' selected' : ''}>${v2Esc(catName(id))}</option>`).join('')}</select>`;
+  let htm = `<div class="board${enter ? ' enter' : ''}${cards.length < 2 ? ' one' : ''}">${cardsHtml}</div>`;
+  if (!cards.length) htm = `<div class="board"><div class="card sd-empty">${isDayOff(day) ? 'Day off. Enjoy.' : 'Nothing here yet.'}</div></div>`;
+  htm += `<div class="board-add">${addBoxHtml('list', isToday ? 'New task&hellip; try &ldquo;Call mum tomorrow&rdquo;' : `Add to ${fmtDate(new Date(day + 'T12:00:00'), { weekday: 'long' })}&hellip;`, 'biz', null, null).replace('<span class="bk-add-plus">+</span>', '<span class="bk-add-plus">+</span>' + picker)}</div>`;
+  return htm;
+}
+// FLIP: after a re-render, slide cards from where they were to where they are.
+function flipCards(before) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.board .grp').forEach(el => {
+    const r0 = before[el.dataset.cat]; if (!r0) return;
+    const r1 = el.getBoundingClientRect();
+    const dx = r0.left - r1.left, dy = r0.top - r1.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  });
+}
+function cardRects() {
+  const m = {};
+  document.querySelectorAll('.board .grp').forEach(el => { m[el.dataset.cat] = el.getBoundingClientRect(); });
+  return m;
 }
 // Each business block is its own card. Drag a block heading onto another block
 // to reorder (saved in S.catOrder); drop a task anywhere on a block to move it there.
@@ -3990,7 +4072,9 @@ function grpDrop(e, id) {
   order.splice(order.indexOf(from), 1);
   order.splice(order.indexOf(id) + (down ? 1 : 0), 0, from);
   S.catOrder = order;
+  const before = cardRects();
   save(); render();
+  flipCards(before);
 }
 // Business/Life column order: per-device view preference, never in S.
 var _colDrag = null;
@@ -4002,6 +4086,7 @@ function swapCols() {
   render();
 }
 function renderDayCard(day) {
+  if (!_catFilter) return boardHtml(day);
   const isToday = day === today();
   const tasks = listTasks(day);
   const carries = isToday ? getCarryTasks() : [];
@@ -4035,9 +4120,7 @@ function renderDayCard(day) {
       <div class="list" data-zone="list" data-col="${col}" ondragover="dragOverBlock(event)" ondragleave="dragLeaveBlock(event)" ondrop="dropTask(event,'list')">`;
     for (const n of nnDoneRows) htm += nnRow(n, true);
     for (const n of nnOpen) htm += nnRow(n, false);
-    if (col === 'biz' && !_catFilter) {
-      htm += bizGroupsHtml(ct, cc, day, inDoneGroup);
-    } else {
+    {
     for (const t of openTasks) htm += sdTaskRow(t, 'list', {});
     if (openCarries.length) {
       htm += `<div class="earlier-head"${earlierDone ? '' : ' id="earlier"'}>Still open from earlier <span class="n">${openCarries.length}</span><span class="hint">tick when done · × to drop</span></div>`;
@@ -4052,8 +4135,7 @@ function renderDayCard(day) {
     const ph = isToday
       ? (col === 'life' ? 'Add to life — try &ldquo;Call mum tomorrow&rdquo;' : 'Add to business&hellip;')
       : `Add to ${dayName}&hellip;`;
-    if (split) htm += addBoxHtml('list', 'New task in&hellip;', col, null, visibleCats().filter(id => catCol(id) === 'biz'));
-    else htm += addBoxHtml('list', ph, col);
+    htm += addBoxHtml('list', ph, col);
     htm += `</div></section>`;
   }
   htm += `</div>`;
