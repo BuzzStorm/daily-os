@@ -407,6 +407,8 @@
   .tck::before { content: ""; position: absolute; inset: -1.6px; border-radius: inherit; background: var(--ck); scale: 0; transition: scale .32s var(--out); }
   .tck svg { position: relative; z-index: 1; width: 12px; height: 12px; color: #101109; }
   .tck svg path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  /* iOS Safari paints the round cap of the hidden dash as a dot: hide the tick until done */
+  .tck:not(.done) svg { opacity: 0; }
   .tck.done { border-color: transparent; }
   .tck.done::before { scale: 1; }
   .tck.done svg path { stroke-dashoffset: 0; }
@@ -668,7 +670,9 @@
   /* ── TOUCH ── row actions always visible, inline */
   @media (hover: none) {
     .r-acts { position: static; transform: none; opacity: 1; pointer-events: auto; background: none; box-shadow: none; padding: 0; gap: 0; }
-    .r-acts button { width: 30px; height: 32px; color: var(--faint); }
+    .r-acts button { width: 28px; height: 32px; color: var(--faint); }
+    /* Tapping the task text already opens edit; drop the duplicate pencil to give the title room */
+    .r-acts button[aria-label="Edit"] { display: none; }
     .sd-grip { display: none; }
     .row:hover { background: transparent; }
   }
