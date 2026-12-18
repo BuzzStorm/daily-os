@@ -5413,9 +5413,21 @@ function showUpdateToast(newTag) {
   };
 }
 
+// Midnight rollover: if you were looking at "today" when the date changes,
+// move the view to the new today. A past/future day you chose is left alone.
+let _knownToday = today();
+function rollDayIfNeeded() {
+  const t = today();
+  if (t === _knownToday) return false;
+  const wasToday = viewDay === _knownToday;
+  _knownToday = t;
+  if (wasToday) { viewDay = t; return true; }
+  return false;
+}
+
 // Sync triggers
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') { cloudPull(); checkForAppUpdate(); }
+  if (document.visibilityState === 'visible') { if (rollDayIfNeeded()) render(); cloudPull(); checkForAppUpdate(); }
   else syncFlushBeacon();
 });
 window.addEventListener('pagehide', syncFlushBeacon);
@@ -5459,6 +5471,7 @@ setInterval(() => {
   const activeEl = document.activeElement;
   const mainEl = document.getElementById('main');
   if (!activeEl || !mainEl || !mainEl.contains(activeEl) || activeEl.tagName !== 'INPUT' && activeEl.tagName !== 'TEXTAREA') {
+    rollDayIfNeeded();
     render();
   }
   checkReminders();
