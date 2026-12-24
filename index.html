@@ -152,6 +152,7 @@
   .nav-it.on, .nav-cat.on { background: var(--s2); color: var(--text); box-shadow: var(--ring); }
   .nav-it svg { width: 17px; height: 17px; flex: none; }
   .nav-it .k, .nav-cat .k, .nav-day .k { margin-left: auto; font: 500 11px var(--mono); color: var(--faint); }
+  #navCalK { color: var(--danger); }
   .nav-cat .dot { width: 8px; height: 8px; border-radius: 50%; margin: 0 4.5px; flex: none; background: var(--dot); }
   .nav-sec { font-size: 11.5px; color: var(--faint); padding: 18px 10px 6px; font-weight: 500; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .nav-arr { display: inline-flex; gap: 2px; }
@@ -250,8 +251,6 @@
     font: 600 30px/1.15 var(--sans); letter-spacing: -.022em; cursor: pointer; white-space: nowrap;
   }
   .today-label #topDate span { color: var(--muted); font-weight: 500; }
-  .today-label .caret { font-size: 12px; color: var(--faint); transition: color .12s; align-self: center; }
-  .today-label:hover .caret { color: var(--text2); }
   .brief { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 13.5px; color: var(--text2); min-height: 0; }
   .brief:empty { display: none; }
   .brief .nt { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
@@ -281,28 +280,6 @@
   .day:hover { background: var(--hover); color: var(--text); }
   .day.active { background: var(--s2); color: var(--text); box-shadow: var(--ring); font-weight: 600; }
   .day.has-tasks::after { content: ''; position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--faint); }
-
-  /* Calendar dropdown (under the date) */
-  .cal {
-    position: absolute; top: calc(100% + 8px); left: 0; z-index: 100;
-    background: var(--s1); border-radius: 16px; padding: 14px; width: 288px;
-    box-shadow: var(--ring), var(--pop); animation: calIn .18s var(--out);
-    font: 400 14px/1.4 var(--sans); letter-spacing: 0; white-space: normal; cursor: default;
-  }
-  @keyframes calIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-  .cal-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-  .cal-title { font-size: 14px; font-weight: 600; color: var(--text); }
-  .cal-nav { width: 28px; height: 28px; border-radius: 8px; color: var(--muted); font-size: 13px; transition: background-color .12s, color .12s; }
-  .cal-nav:hover { background: var(--s3); color: var(--text); }
-  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
-  .cal-dow { font-size: 11px; font-weight: 500; color: var(--faint); padding: 4px 0; }
-  .cal-day { font: 400 12px var(--mono); color: var(--text2); padding: 7px 0 5px; border-radius: 8px; cursor: pointer; transition: background-color .1s; border: 1px solid transparent; }
-  .cal-day:hover { background: var(--s3); color: var(--text); }
-  .cal-day.other { color: var(--faint); }
-  .cal-day.today { color: var(--biz); border-color: var(--biz-line); }
-  .cal-day.selected { background: var(--text); color: var(--bg); font-weight: 600; }
-  .cal-day.has-ev::after { content: ''; display: block; width: 3px; height: 3px; background: var(--muted); border-radius: 50%; margin: 2px auto 0; }
-  .cal-day.selected.has-ev::after { background: var(--bg); }
 
   /* Not-synced warning */
   .sync-warn { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding: 12px 16px; border-radius: 14px; background: var(--danger-bg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 25%, transparent); color: var(--text); font-size: 13px; }
@@ -610,7 +587,7 @@
 
   /* Modals are built by app code with inline styles — re-skin them here. */
   #task-edit-modal, #ev-edit-modal, #syncSetupOverlay, #cat-edit-modal { backdrop-filter: blur(6px) saturate(.9); -webkit-backdrop-filter: blur(6px) saturate(.9); }
-  #task-edit-modal > div, #ev-edit-modal > div, #syncSetupOverlay > div, #cat-edit-modal > div {
+  #task-edit-modal > div, #ev-edit-modal > div, #syncSetupOverlay > div, #cat-edit-modal > div, #cal-modal > div {
     background: var(--s1) !important; border: 0 !important; border-radius: 18px !important;
     box-shadow: var(--ring), var(--pop); padding: 22px 24px !important;
     animation: sheetIn .22s var(--out);
@@ -663,7 +640,7 @@
 
   /* Tactile press */
   @media (prefers-reduced-motion: no-preference) {
-    .qa-btn:active, .day:active, .icon-btn:active, .cal-day:active, .theme button:active, .btn:active, .cmd-btn:active, .nav-day:active, .hdr-link:active { scale: .96; }
+    .qa-btn:active, .day:active, .icon-btn:active, .theme button:active, .btn:active, .cmd-btn:active, .nav-day:active, .hdr-link:active { scale: .96; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
@@ -694,7 +671,7 @@
 
   /* ── IDEAS (view: main area swaps the day for the ideas list) ── */
   .app.view-ideas .top, .app.view-ideas .week { display: none; }
-  .nav-ideas { margin-top: 6px; }
+  .nav-cal { margin-top: 6px; }
   .nav-ideas svg { width: 17px; height: 17px; flex: none; }
   .ideas-btn { display: none; }
   .ideas { max-width: 760px; }
@@ -815,6 +792,8 @@
   @media (max-width: 380px) {
     .brand b { display: none; }
     .sync { max-width: 92px; }
+    .nav-foot { gap: 4px; }
+    .theme button { padding: 4px 6px; }
   }
   .nav-ideas.drag-over { background: var(--s3); outline: 1.5px dashed var(--border2); outline-offset: -2px; }
 
@@ -885,9 +864,8 @@
   .day-col > .card-h.drag-over { outline: 1.5px dashed var(--border2); outline-offset: 4px; }
 
   /* ── Filings ── */
-  .nav-fil { margin-top: 0; }
-  #navFilK.bad { color: var(--danger); font-weight: 600; }
   .fl-list { display: flex; flex-direction: column; }
+  #railFil .later { display: block; width: 100%; }
   .fl-row { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 9px 0; cursor: pointer; }
   .fl-row + .fl-row { border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
   .fl-row:first-child { padding-top: 2px; }
@@ -976,6 +954,197 @@
   .tm .old { font-size: 11.5px; color: var(--faint); }
   .t-more { font-size: 11.5px; color: var(--faint); margin: 1px 0 0 12px; padding: 0; }
   .t-more:hover { color: var(--text2); }
+
+  /* ── CALENDAR (view): a paper pad, and what is due on it beside it ──
+     The pad comes from the ZonBox dashboard: metal rings, the pages under it, logos stuck
+     on the days, and a page that curls over when it is turned (turnPage). A day shows its
+     number, or its stickers with the number as a badge: never both, three stickers at most. */
+  :root {
+    --paper:#1a1c23; --paper-line:#2e313c; --paper-under:#121319; --paper-shadow:0 16px 22px -12px rgb(0 0 0/.75);
+    --paper-back:linear-gradient(to top,#0c0d11 0,#1a1c23 8%,#2c2f3a 32%,#3c404d 66%,#484c5a 92%,#565b6b);
+    --shade:rgb(0 0 0/.5) 0,rgb(0 0 0/.25) 30%,rgb(0 0 0/.08) 65%,transparent;
+    --sticker-shadow:0 1px 2px rgb(0 0 0/.4),0 5px 10px -1px rgb(0 0 0/.5);
+    --own:#e2e4ea; --own-ink:#1b1d25; --badge:#eceef3; --badge-ink:#15161b;
+    --tip:#2a2e39; --tip-shadow:0 10px 26px -6px rgb(0 0 0/.65); --rim:rgb(255 255 255/.14);
+  }
+  :root[data-theme="light"] {
+    --paper:#fff; --paper-line:#e2dfd7; --paper-under:#f4f2ec; --paper-shadow:0 16px 22px -14px rgb(40 40 60/.32);
+    --paper-back:linear-gradient(to top,#bab9b6 0,#d0cfcc 7%,#e4e3e0 30%,#f4f3f1 66%,#fcfbfa 94%,#eae9e6);
+    --shade:rgb(30 30 45/.17) 0,rgb(30 30 45/.08) 30%,rgb(30 30 45/.025) 65%,transparent;
+    --sticker-shadow:0 0 0 1px rgb(30 30 45/.07),0 1px 2px rgb(30 30 45/.16),0 4px 9px -1px rgb(30 30 45/.22);
+    --own:#363944; --own-ink:#fff; --badge:#fff; --badge-ink:#15161b;
+    --tip:#fff; --tip-shadow:0 0 0 1px rgb(30 30 45/.08),0 10px 26px -8px rgb(30 30 45/.32); --rim:rgb(0 0 0/.1);
+  }
+  .app { --cal-x: 24px; --cal-head: 72px; --cal-title: 30px; --cal-label: 12.5px; }   /* shared with the list beside it, so the two line up */
+  @media (min-width: 1900px) and (min-height: 900px) { .app { --cal-x: 34px; --cal-head: 96px; --cal-title: 40px; --cal-label: 14.5px; } }
+  @media (max-width: 820px) { .app { --cal-x: 18px; --cal-head: 62px; --cal-title: 26px; } }
+  @media (max-width: 380px) { .app { --cal-title: 22px; } }
+  .pad { position: relative; isolation: isolate; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); container: pad / inline-size; font-size: 13px; line-height: 1.35; }
+  .pad button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  /* The rings: as many as fit, evenly spaced, clear of the corners. They stand up 13px over the top edge. */
+  .pad::before { content: ''; position: absolute; z-index: 3; top: -13px; left: 38px; right: 38px; height: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 28' width='26' height='28'%3E%3Cdefs%3E%3ClinearGradient id='wire'%3E%3Cstop offset='0' stop-color='%236d7178'/%3E%3Cstop offset='.16' stop-color='%23a7abb1'/%3E%3Cstop offset='.38' stop-color='%23fbfbfc'/%3E%3Cstop offset='.55' stop-color='%23e3e5e8'/%3E%3Cstop offset='.8' stop-color='%239a9ea5'/%3E%3Cstop offset='1' stop-color='%23585c63'/%3E%3C/linearGradient%3E%3ClinearGradient id='fall' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.55'/%3E%3Cstop offset='.3' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.62' stop-color='%2315181d' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%2315181d' stop-opacity='.7'/%3E%3C/linearGradient%3E%3ClinearGradient id='hole' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230a0d12' stop-opacity='.5'/%3E%3Cstop offset='.5' stop-color='%230a0d12' stop-opacity='.68'/%3E%3Cstop offset='1' stop-color='%230a0d12' stop-opacity='.84'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='13' cy='19.6' r='5' fill='url(%23hole)'/%3E%3Crect x='9.6' y='1' width='6.8' height='21' rx='3.4' fill='url(%23wire)'/%3E%3Crect x='9.6' y='1' width='6.8' height='21' rx='3.4' fill='url(%23fall)'/%3E%3C/svg%3E") 0 0/26px 28px space no-repeat; }
+  /* The top page, with the edges of the two pages after it. */
+  .pad-page, .pad-front { --tile: clamp(31px, 7.4cqi, 76px); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); border: 1px solid var(--paper-line); border-radius: 17px; background: var(--paper); }
+  .pad-page { position: relative; z-index: 0; margin-bottom: 6px; box-shadow: 0 2px var(--paper-under), 0 3px var(--paper-line), 0 5px var(--paper-under), 0 6px var(--paper-line), var(--paper-shadow); }
+  .pad-sheet { min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+  /* The page turning. turnPage() adds and removes these. */
+  .pad-front, .pad-under, .pad-bend, .pad-roll, .pad-cast { position: absolute; inset: 0 0 auto; pointer-events: none; }
+  .pad-front, .pad-under { bottom: 6px; overflow: hidden; border-radius: 17px; }
+  .pad-under { z-index: 1; }
+  .pad-cast { height: 96px; background: linear-gradient(var(--shade)); transform-origin: 50% 0; opacity: 0; }
+  .pad-front { z-index: 2; transform-origin: 50% 0; }
+  .pad-bend { height: 150px; background: linear-gradient(to top, var(--shade)); transform-origin: 50% 100%; opacity: 0; }
+  .pad-roll { z-index: 4; height: 120px; border-radius: 17px 17px 0 0; background: var(--paper-back); transform-origin: 50% 100%; }
+  /* The month and its buttons */
+  .pad-head, .cl-h { display: flex; align-items: center; height: var(--cal-head); padding: 14px calc(var(--cal-x) - 11px) 0 var(--cal-x); }
+  .pad-title, .cl-h h2 { flex: 1; min-width: 0; font-size: var(--cal-title); line-height: 1; font-weight: 600; letter-spacing: -.035em; white-space: nowrap; }
+  .pad-title span { color: var(--muted); font-weight: 500; }
+  .pad-tools { display: flex; flex: none; }
+  .pad-tools button { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--muted); transition: background-color .12s, color .12s; }
+  .pad-tools svg { width: 19px; height: 19px; }
+  .pad-tools .pad-now { width: auto; padding: 0 12px; margin-right: 4px; font-size: 13.5px; font-weight: 500; }
+  .pad-tools .pad-x { margin-left: 10px; color: var(--text2); }
+  @container pad (max-width: 480px) { .pad-tools .pad-now { display: none; } .pad-tools .pad-x { margin-left: 0; } }
+  /* The days */
+  .pad-grid { position: relative; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 24px repeat(var(--weeks), minmax(0, 1fr)); margin: 0 calc(var(--cal-x) - 12px) 10px; }
+  .pad-weekday, .cl-s { font-size: var(--cal-label); line-height: 24px; color: var(--muted); }
+  .pad-weekday { text-align: center; }
+  .pad-day { position: relative; min-width: 0; display: grid; place-items: center; line-height: 1.15; user-select: none; -webkit-user-select: none; }
+  .pad-number { --n: clamp(16px, 2.3cqi, 23px); min-width: calc(var(--n) * 1.85); height: calc(var(--n) * 1.85); display: grid; place-items: center; border-radius: 50%; font-size: var(--n); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .pad-day.past .pad-number { color: var(--faint); }
+  .pad-day.out > :not(.pad-tip) { opacity: .38; }
+  .pad-day.today .pad-number { background: var(--biz); color: var(--on-biz); font-weight: 600; opacity: 1; }
+  .pad-day::before { content: ''; position: absolute; z-index: -1; inset: 3px; border-radius: 13px; background: var(--hover); opacity: 0; transition: opacity .12s; }
+  .pad-day.picked { z-index: 1; }
+  .pad-day:hover, .pad-day:focus-visible { z-index: 2; }
+  .pad-day.picked::before { opacity: 1; background: var(--s3); }
+  /* Stickers: one big, or up to three overlapping with the biggest on top (last in the markup). */
+  .pad-stickers { position: relative; display: grid; place-items: center; width: var(--tile); height: var(--tile); }
+  .pad-sticker { --s: var(--tile); position: relative; grid-area: 1 / 1; width: var(--s); height: var(--s); display: grid; place-items: center; overflow: hidden; border-radius: calc(var(--s) * .27); font-size: calc(var(--s) * .4); line-height: 1; font-weight: 700; letter-spacing: -.03em; rotate: -5deg; box-shadow: var(--sticker-shadow); }
+  .pad-day:nth-child(even) .pad-sticker { rotate: 5deg; }
+  .pad-sticker::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--rim); }
+  .pad-sticker.own, .lg.own { background: var(--own); color: var(--own-ink); }
+  .pad-sticker img, .lg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pad-sticker svg { width: 62%; height: 62%; display: block; }
+  .pad-stickers[data-many] .pad-sticker { --s: calc(var(--tile) * .78); translate: 14% 12%; rotate: 5deg; box-shadow: 0 0 0 1.5px var(--paper), var(--sticker-shadow); }
+  .pad-stickers[data-many="2"] .pad-sticker:first-child, .pad-stickers[data-many="3"] .pad-sticker:nth-child(2) { translate: -32% -18%; rotate: -10deg; }
+  .pad-stickers[data-many="3"] .pad-sticker:first-child { translate: 24% -30%; rotate: 13deg; }
+  /* The date on a sticker's corner: a green tick once it is all paid, red once it is late. */
+  .pad-date { --d: clamp(10.5px, 1.6cqi, 14px); position: absolute; right: -12px; bottom: -8px; min-width: calc(var(--d) * 1.75); height: calc(var(--d) * 1.75); display: flex; align-items: center; justify-content: center; gap: .2em; padding: 0 .42em; border-radius: var(--d); background: var(--badge); color: var(--badge-ink); box-shadow: 0 0 0 1px rgb(15 23 42/.06), 0 1px 3px rgb(15 23 42/.3); font-size: var(--d); line-height: 1; font-weight: 600; font-style: normal; font-variant-numeric: tabular-nums; letter-spacing: -.02em; white-space: nowrap; }
+  .pad-date svg { width: .9em; height: .9em; margin-left: -.1em; color: #1f8a55; }
+  .pad-day.today .pad-date { background: var(--biz); color: var(--on-biz); }
+  .pad-day.late .pad-date, .cr.late .pad-date { background: var(--danger); color: #fff; }
+  /* What a day's stickers are and what they cost, above it, for a mouse or the keyboard. */
+  .pad-tip { position: absolute; bottom: calc(50% + var(--tile) * .62 + 8px); left: 50%; translate: -50%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; width: max-content; max-width: 260px; padding: 9px 13px; border-radius: 11px; background: var(--tip); box-shadow: var(--ring), var(--tip-shadow); font-size: 13px; line-height: 1.4; color: var(--text2); text-align: left; visibility: hidden; opacity: 0; pointer-events: none; }
+  .pad-tip > span { display: flex; justify-content: space-between; gap: 20px; }
+  .pad-tip > span > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pad-tip b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+  .pad-tip i { font-style: normal; color: var(--mufc); }
+  .pad-day:focus-visible .pad-tip { visibility: visible; opacity: 1; }
+  @container pad (max-width: 900px) {
+    .pad-day:nth-child(7n+1) .pad-tip { left: 4px; translate: none; }
+    .pad-day:nth-child(7n) .pad-tip { left: auto; right: 4px; translate: none; }
+  }
+  /* What else is on that day: a dot under its number, or the words when there is room for them. */
+  .pad-notes { position: absolute; top: calc(50% + 17px); left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--muted); }
+  .pad-stickers ~ .pad-notes { top: calc(50% + var(--tile) / 2 + 10px); }
+  .pad-day.past .pad-notes { background: var(--faint); }
+  .pad-notes span { display: none; }
+  .pad-notes i, .cr .vs { font-style: normal; color: var(--mufc); }
+  @container pad (min-width: 620px) {
+    .pad-date { right: -9px; bottom: -7px; }
+    .pad-notes, .pad-day.past .pad-notes { top: calc(50% + clamp(16px, 2.3cqi, 23px) * .92 + 5px); left: 1px; right: 1px; width: auto; height: auto; margin: 0; border-radius: 0; background: none; font-size: clamp(12px, 1.3cqi, 13px); line-height: 1.25; color: var(--text2); text-align: center; }
+    .pad-day .pad-stickers ~ .pad-notes { top: calc(50% + var(--tile) / 2 + 12px); }
+    .pad-notes span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pad-number ~ .pad-notes span:only-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; text-wrap: balance; }
+    .pad-day.past .pad-notes, .pad-day.past .pad-notes i { color: var(--faint); }
+    .pad-tip.ev, .pad-tip > .ev { display: none; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pad-day:hover::before { opacity: 1; }
+    .pad-day:hover .pad-tip { visibility: visible; opacity: 1; transition: opacity .12s .16s, visibility 0s .16s; }
+    .pad-tools button:hover { background: var(--hover); color: var(--text); }
+  }
+  @media (pointer: coarse) { .pad-tools button { width: 44px; height: 44px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .pad-stickers { transition: scale .16s ease-out; }
+    .pad-day.picked .pad-stickers { scale: 1.06; }
+    .pad-tools button:active { scale: .96; }
+    .pad-day.just .pad-date { animation: padDone .32s var(--out); }
+    .pad-day.just .pad-date svg path { stroke-dasharray: 1; animation: ckDraw .3s var(--out) .12s both; }
+  }
+  @keyframes padDone { 50% { scale: 1.18; } }
+
+  /* What is due, beside the pad */
+  #railCal { display: flex; flex-direction: column; min-height: 0; padding: 0 0 14px; }
+  #railCal .add { flex: none; padding: 8px 11px; border-radius: 9px; font-size: 13.5px; font-weight: 500; color: var(--muted); transition: background-color .12s, color .12s; }
+  #railCal .add:hover { background: var(--hover); color: var(--text); }
+  .cl-h h2 { font-variant-numeric: tabular-nums; }
+  .cl-s { padding: 0 var(--cal-x); }
+  .cl-l { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--s3) transparent; padding: 12px calc(var(--cal-x) - 10px) 8px; }
+  .cl-first { margin: 0 10px 12px; }
+  .cl-f { display: flex; align-items: center; gap: 7px; width: 100%; padding: 12px 10px 8px; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+  #railCal .later { margin: 0 var(--cal-x); padding: 12px 0 0; }
+  .cr { display: flex; align-items: center; gap: 12px; padding: 0 10px; border-radius: 11px; transition: background-color .12s; }
+  .cr-b { flex: 1; min-width: 0; display: flex; align-items: center; gap: 16px; padding: 10px 0; text-align: left; font-size: 14.5px; }
+  .cr-l { position: relative; flex: none; }
+  .cr-l .pad-date { --d: 10.5px; right: -8px; bottom: -6px; }
+  .lg { display: grid; place-items: center; width: 32px; height: 32px; overflow: hidden; border-radius: 9px; box-shadow: 0 0 0 1px var(--border); font-size: 12.5px; line-height: 1; font-weight: 700; letter-spacing: -.03em; }
+  .lg svg { width: 62%; height: 62%; }
+  .lg.ev { background: var(--s3); color: var(--text2); }
+  .cr-n { flex: 1; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+  .cr-n small { display: block; font-size: 12.5px; color: var(--muted); }
+  .cr-b b { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .cr.done .cr-n, .cr.done b { color: var(--muted); }
+  .cr.done .lg { opacity: .6; }
+  .cr.late b, .cr.late small { color: var(--danger); }
+  .cr .tck { --ck: var(--done); }
+  .cr .tck.none { visibility: hidden; }
+  @media (hover: hover) { .cr:hover { background: var(--hover); } }
+
+  .app.view-cal .rail-in > :not(#railCal), .app:not(.view-cal) #railCal { display: none; }
+  .app.view-cal .rail-in, .app.view-cal.rail-off .rail-in { display: block; max-width: none; }
+  .app.view-cal .rail-strip { display: none; }
+  @media (min-width: 1100px) {
+    .app.view-cal, .app.view-cal.rail-off { grid-template-columns: 232px minmax(0, 1fr) minmax(0, 1088px) 404px minmax(0, 1fr); grid-template-areas: "nav . mid rail ."; }
+    .app.view-cal .mid { max-width: none; padding: 34px 12px 40px 36px; }
+    .app.view-cal .rail { position: static; height: auto; overflow: visible; padding: 34px 36px 40px 12px; border: 0; background: none; }
+    .pad, #railCal { height: clamp(560px, min(100vh - 74px, 52vw), 940px); }
+  }
+  @media (max-width: 1099px) { .app.view-cal .mid { padding-top: 34px; } .pad { height: 640px; } }
+  @media (max-width: 820px) {
+    .app.view-cal .mid { padding-top: 26px; }
+    .pad { height: 500px; }
+    .cr .tck { width: 26px; height: 26px; }
+  }
+
+  /* A day's sheet, and the form to add or change one thing */
+  #cal-modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--overlay); }
+  #cal-modal > div { width: 400px; max-width: 100%; max-height: 100%; overflow-y: auto; outline: none; }
+  .cs-h { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .cs-h h2 { flex: 1; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+  .cs-h .fl-seg { margin-right: auto; align-self: center; }
+  .cs-x { width: 32px; height: 32px; margin: -4px -8px -4px 0; display: grid; place-items: center; border-radius: 9px; color: var(--muted); }
+  .cs-x:hover { background: var(--hover); color: var(--text); }
+  .cs-x svg { width: 16px; height: 16px; }
+  .cs-l { margin: 0 -10px; }
+  .cs-f { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
+  .cs-f span { flex: 1; }
+  .cf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; color-scheme: dark; }
+  :root[data-theme="light"] .cf { color-scheme: light; }
+  .cf > :first-child { grid-column: 1 / -1; }
+  .cf .qa-inp { height: 42px; min-width: 0; }
+  .cf select { appearance: none; -webkit-appearance: none; padding-right: 30px; background: var(--s2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23868c9f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E") no-repeat right 12px center; }
+  .cf-amt { position: relative; }
+  .cf-amt span { position: absolute; left: 12px; top: 0; line-height: 42px; color: var(--muted); }
+  .cf-amt .qa-inp { padding-left: 25px; }
+  .qa-inp.bad, .ae-date.bad { box-shadow: inset 0 0 0 1.5px var(--danger); }
+  .cf-auto { display: flex; align-items: center; gap: 9px; height: 42px; padding-left: 4px; font-size: 13.5px; white-space: nowrap; color: var(--text2); cursor: pointer; }
+  .cf-auto input { width: 17px; height: 17px; accent-color: var(--biz); }
+  @media (max-width: 820px) {
+    #cal-modal { align-items: flex-start; padding-top: calc(20px + env(safe-area-inset-top)); }
+    .cf .qa-inp { font-size: 16px; }   /* any smaller and an iPhone zooms the page in */
+  }
 </style>
 </head>
 <body>
@@ -996,17 +1165,20 @@
         <span class="nav-arr"><button type="button" onclick="changeWeek(-1)" title="Previous week (&larr;)">&lsaquo;</button><button type="button" onclick="changeWeek(1)" title="Next week (&rarr;)">&rsaquo;</button></span>
       </div>
       <div id="navWeek"></div>
+      <a class="nav-it nav-cal" id="navCal" onclick="event.detail > 1 || toggleCal()" title="Calendar (C)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar<span class="k" id="navCalK"></span>
+      </a>
       <a class="nav-it nav-ideas" id="navIdeas" onclick="openIdeas()" title="Ideas (I) · drop a task here to make it an idea" ondragover="dragOverBlock(event)" ondragleave="dragLeaveBlock(event)" ondrop="dropToIdeas(event)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>Ideas<span class="k" id="navIdeasK"></span>
-      </a>
-      <a class="nav-it nav-ideas nav-fil" id="navFil" onclick="openFilings()" title="Filings: tax and company deadlines">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Filings<span class="k" id="navFilK"></span>
       </a>
       <div class="nav-sec"><span>Categories</span><span class="nav-sec-r"><button type="button" class="nav-clear" id="navCatClear" onclick="setCatFilter(null)" hidden>Show all</button><button type="button" class="nav-clear" onclick="openCatEditor()" title="Rename, recolour, hide or add categories">Edit</button></span></div>
       <div id="navCats"></div>
     </div>
 
     <div class="nav-foot">
+      <button class="cmd-btn ideas-btn" type="button" onclick="toggleCal()" id="calBtn" title="Calendar (C)" aria-label="Calendar">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      </button>
       <button class="cmd-btn ideas-btn" type="button" onclick="toggleIdeas()" id="ideasBtn" title="Ideas (I)" aria-label="Ideas">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>
       </button>
@@ -1057,10 +1229,7 @@
     <header class="top">
       <div class="top-l">
         <div class="eyebrow" id="topWeek"></div>
-        <div class="today-label" role="heading" aria-level="1" onclick="toggleCalendar()" title="Pick a date">
-          <span id="topDate"></span><span class="caret">&#9660;</span>
-          <div id="calendarDrop"></div>
-        </div>
+        <div class="today-label" role="heading" aria-level="1" onclick="openCal()" title="Calendar (C)"><span id="topDate"></span></div>
         <div class="brief" id="topFacts"></div>
       </div>
       <div class="top-r"><span id="topBtns" class="top-btns"></span></div>
@@ -1125,8 +1294,11 @@
         <div class="up" id="railUp"></div>
       </section>
 
-      <!-- Filings — renderFilingsCard() fills this -->
+      <!-- What is due next — renderDueCard() fills this -->
       <section class="card rail-sec" id="railFil"></section>
+
+      <!-- The calendar's list, in place of all the above while it is open — renderCalRail() fills this -->
+      <section class="card" id="railCal" onmouseover="calPoint(event.target.closest('.cr')?.dataset.on)" onmouseleave="calPoint()"></section>
     </div>
   </aside>
 </div>
@@ -1324,6 +1496,7 @@ if (!S.skips) S.skips = {};
 if (!S.carryDismissed) S.carryDismissed = {};
 if (!S.carryTicked) S.carryTicked = {}; // { taskId: 'YYYY-MM-DD' } — day a carry row was ticked (stays visible that day)
 if (!S.deletedSeeds) S.deletedSeeds = {}; // { eventText: true } — seeded events the user deleted; seeders must not re-add
+if (!Array.isArray(S.bills)) S.bills = [];   // see CALENDAR
 if (!Array.isArray(S.ideas)) S.ideas = [];   // [{ id, text, at:'YYYY-MM-DDTHH:MM', pinned }] — v2 Ideas
 if (!S.catCfg || typeof S.catCfg !== 'object') S.catCfg = {};   // { catId: { name, col:'biz'|'life', hidden, color } } — v2 display only
 if (!Array.isArray(S.catOrder)) S.catOrder = [];   // nav order of category ids — v2 display only
@@ -1494,11 +1667,14 @@ function importData(event) {
         return;
       }
       if (!confirm('This will replace ALL your current data. Are you sure?')) return;
+      const bills = S.bills;
       S = migrateState(imported);
       // Additive fields aren't part of migrateState — guard them so an older
       // backup can't leave rmEvent/toggle writing to undefined.
       if (!S.deletedSeeds) S.deletedSeeds = {};
       if (!S.carryTicked) S.carryTicked = {};
+      if (!Array.isArray(S.bills)) S.bills = [];   // see CALENDAR
+      billsReplace(bills);
       if (!Array.isArray(S.ideas)) S.ideas = [];   // [{ id, text, at:'YYYY-MM-DDTHH:MM', pinned }] — v2 Ideas
       if (!S.catCfg || typeof S.catCfg !== 'object') S.catCfg = {};   // { catId: { name, col:'biz'|'life', hidden, color } } — v2 display only
       if (!Array.isArray(S.catOrder)) S.catOrder = [];   // nav order of category ids — v2 display only
@@ -1516,9 +1692,13 @@ function importData(event) {
 function resetData() {
   if (!confirm('This will DELETE all your data (tasks, events, progress). Export a backup first!\n\nAre you absolutely sure?')) return;
   if (!confirm('Last chance. All data will be gone. Continue?')) return;
-  localStorage.removeItem(STORAGE_KEY);
-  localStorage.removeItem('dos4');
+  const bills = S.bills;
   S = def();
+  S.bills = [];
+  billsReplace(bills);   // his other devices would send them back unless they are marked deleted
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
+  localStorage.removeItem('dos4');
+  if (syncKey()) setSyncDirty(true);
   location.reload();
 }
 
@@ -1546,6 +1726,37 @@ function fmtDate(d, opts) {
   return isNaN(d) ? 'Invalid Date' : f.format(d);  // toLocaleDateString's answer; format() would throw
 }
 function today() { return toDateStr(new Date()); }
+
+// ── DATES THAT REPEAT ── one rule for events, bills and filings.
+// A monthly or yearly date keeps its day and takes the last day of a month that is
+// too short: 31 Jan, 28 Feb, 31 Mar. (Moving the date itself with setMonth ran on
+// into 3 March.) Days are 'YYYY-MM-DD', so they compare as text.
+function dayIn(y, m, d) {   // m counts from 0 and may run past December. No Date in here: it runs hundreds of times a redraw
+  y += Math.floor(m / 12); m = (m % 12 + 12) % 12;
+  const last = m === 1 ? (y % 4 === 0 && y % 100 !== 0 || y % 400 === 0 ? 29 : 28) : [3, 5, 8, 10].includes(m) ? 30 : 31;
+  return `${y}-${String(m + 1).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
+}
+// The first day on or after `from` that something first due on `on` falls on, or null.
+// `day` is the day of the month it aims for, when `on` was itself a shorter month's last day.
+function repNext(on, repeat, from, day) {
+  if (!on || on >= from) return on || null;
+  if (repeat === 'weekly') {
+    const gap = Math.round((new Date(from + 'T12:00:00') - new Date(on + 'T12:00:00')) / 86400000);
+    return filAddDays(on, Math.ceil(gap / 7) * 7);
+  }
+  const step = repeat === 'monthly' ? 1 : repeat === 'yearly' ? 12 : 0;
+  if (!step) return null;
+  const [y, m, d] = on.split('-').map(Number), [fy, fm] = from.split('-').map(Number);
+  const n = Math.floor(((fy - y) * 12 + fm - m) / step);
+  const at = k => dayIn(y, m - 1 + k * step, day || d);
+  return at(n) >= from ? at(n) : at(n + 1);
+}
+// Every day it falls on between two days, both included.
+function repDays(on, repeat, from, to, day) {
+  const out = [];
+  for (let t = repNext(on, repeat, from, day); t && t <= to; t = repNext(on, repeat, filAddDays(t, 1), day)) out.push(t);
+  return out;
+}
 function uid() { return Date.now().toString(36)+Math.random().toString(36).substr(2,5); }
 
 // ── ENSURE EVENTS EXIST (additive) ──
@@ -2611,6 +2822,7 @@ function editEvent(id) {
         <button class="ae-btn" style="width:100%;margin-top:4px;" onclick="document.getElementById('ev-edit-modal').remove();togglePinCountdown('${id}')">${isPinnedCountdown(id) ? '&#128204; Unpin countdown' : '&#128204; Pin as countdown'}</button>
         <div style="display:flex;gap:6px;margin-top:4px;">
           <button class="qa-btn" style="flex:1;" onclick="saveEventEdit('${id}')">Save</button>
+          <button class="ae-btn fl-del" style="flex:1;" onclick="document.getElementById('ev-edit-modal').remove();rmEvent('${id}')">Delete</button>
           <button class="ae-btn" style="flex:1;" onclick="document.getElementById('ev-edit-modal').remove()">Cancel</button>
         </div>
       </div>
@@ -2649,20 +2861,10 @@ function getUpcomingEvents() {
 
   let upcoming = [];
   for (const ev of S.events) {
-    let evDate = new Date(ev.date + 'T00:00:00');
-
-    if (ev.repeat === 'yearly') {
-      evDate.setFullYear(now.getFullYear());
-      if (evDate < now) evDate.setFullYear(now.getFullYear() + 1);
-    } else if (ev.repeat === 'monthly') {
-      evDate.setFullYear(now.getFullYear());
-      evDate.setMonth(now.getMonth());
-      if (evDate < now) evDate.setMonth(now.getMonth() + 1);
-    } else if (ev.repeat === 'weekly') {
-      while (evDate < now) evDate.setDate(evDate.getDate() + 7);
-    }
-
-    if (evDate >= now && evDate <= cutoff) {
+    const next = repNext(ev.date, ev.repeat, toDateStr(now));
+    if (!next) continue;
+    const evDate = new Date(next + 'T00:00:00');
+    if (evDate <= cutoff) {
       const diffDays = Math.round((evDate - now) / 86400000);
       upcoming.push({ ...ev, nextDate: evDate, daysAway: diffDays });
     }
@@ -2739,21 +2941,9 @@ function countdownTarget(pin) {
 
   const now = new Date();
   now.setHours(0, 0, 0, 0);
-  let evDate = new Date(ev.date + 'T00:00:00');
-
-  if (ev.repeat === 'yearly') {
-    evDate.setFullYear(now.getFullYear());
-    if (evDate < now) evDate.setFullYear(now.getFullYear() + 1);
-  } else if (ev.repeat === 'monthly') {
-    evDate.setFullYear(now.getFullYear());
-    evDate.setMonth(now.getMonth());
-    if (evDate < now) evDate.setMonth(now.getMonth() + 1);
-  } else if (ev.repeat === 'weekly') {
-    while (evDate < now) evDate.setDate(evDate.getDate() + 7);
-  } else if (evDate < now) {
-    return null; // one-off that has passed
-  }
-
+  const next = repNext(ev.date, ev.repeat, toDateStr(now));
+  if (!next) return null; // one-off that has passed
+  const evDate = new Date(next + 'T00:00:00');
   const diffDays = Math.round((evDate - now) / 86400000);
   return { ev, evDate, diffDays, pinnedAt: pin.pinnedAt };
 }
@@ -2920,7 +3110,9 @@ function render() {
   renderMain();
   renderNn();
   renderEvents();
-  renderFilingsCard();
+  renderDueCard();
+  renderCalRail();
+  calSheet();
   renderWeek();
   renderStats();
   renderPaText();
@@ -2982,9 +3174,9 @@ function renderTop() {
       if (open) facts.push(`<span class="nt w" onclick="document.getElementById('earlier')?.scrollIntoView({behavior:'smooth',block:'start'})">${V2_ICO.back}${open} carried from earlier</span>`);
     }
     if (viewDay === tk) {
-      const nf = filLive().filter(filDue).sort(filByDue)[0];
-      const nd = nf ? filDays(nf) : null;
-      if (nf && nd <= 30) facts.push(`<span class="nt ${nd <= 14 ? 'w' : ''}" onclick="openFilings('${nf.id}')" title="Next filing">${V2_FLAG}${v2Esc(nf.title)}<span class="sub">${v2Esc(filEnt(nf.ent).short)}, ${filWhen(nd)}</span></span>`);
+      const x = calDue().find(x => calDays(x.on) <= (x.kind === 'filing' ? 30 : 3));
+      const d = x && calDays(x.on);
+      if (x) facts.push(`<span class="nt ${d <= 14 ? 'w' : ''}" onclick="${dueGo(x)}" title="Due next">${V2_FLAG}${v2Esc(x.name)}<span class="sub">${x.who ? v2Esc(x.who) + ', ' : ''}${filWhen(d)}</span></span>`);
     }
     if (isDayOff(viewDay)) facts.push(`<span class="nt plain">Day off</span>`);
     setHTML(factsEl, facts.join(''));
@@ -3099,7 +3291,7 @@ function setCatFilter(cat) {
 // ── IDEAS ──
 // S.ideas = [{ id:'idea…', text, at:'YYYY-MM-DDTHH:MM' (local), pinned }].
 // _view swaps the main area between the day and the ideas list (view-only).
-var _view = 'day';       // 'day' | 'ideas'
+var _view = 'day';       // 'day' | 'ideas' | 'cal' | 'filings'
 var _ideaQ = '';         // search filter
 var _ideaNew = '';       // unsent draft in the top box (survives re-renders)
 var _ideaEdit = null;    // id being edited inline
@@ -3416,14 +3608,11 @@ function renderNav() {
   if (ideasEl) ideasEl.classList.toggle('on', _view === 'ideas');
   const ideasBtn = document.getElementById('ideasBtn');
   if (ideasBtn) ideasBtn.classList.toggle('on', _view === 'ideas');
-  const filEl = document.getElementById('navFil');
-  if (filEl) filEl.classList.toggle('on', _view === 'filings');
-  const filK = document.getElementById('navFilK');
-  if (filK) {
-    const due = filLive().map(filDays).filter(d => d != null && d <= 30);
-    filK.textContent = due.length ? String(due.length) : '';
-    filK.classList.toggle('bad', due.some(d => d < 0));
-  }
+  const calOn = _view === 'cal' || _view === 'filings';
+  document.getElementById('navCal')?.classList.toggle('on', calOn);
+  document.getElementById('calBtn')?.classList.toggle('on', calOn);
+  const calK = document.getElementById('navCalK');
+  if (calK) calK.textContent = calMissed().length || '';
   const ideasK = document.getElementById('navIdeasK');
   if (ideasK) ideasK.textContent = (S.ideas || []).length ? String(S.ideas.length) : '';
   const tkK = document.getElementById('navTodayK');
@@ -3466,7 +3655,7 @@ function renderNav() {
 // S.filings = [{ id, ent, title, auth, due:'YYYY-MM-DD'|null, ext, rule + pe (period end:
 //   the due date is worked out from it), rec 'year'|'quarter'|'none',
 //   status 'todo'|'doing'|'ext'|'done', cond (only if required), info, url,
-//   steps:[...], sd:{i:true}, note, hist:[{ for, res:'done'|'notreq', at, note }] }]
+//   steps:[...], sd:{i:true}, note, amt (whole pence, or none), hist:[{ for, res:'done'|'notreq', at, note, amt }] }]
 // "Mark filed" / "Not required" record the period in hist and roll the item on
 // to the next year or quarter, so nothing ever has to be re-entered.
 const FIL_RULES = {
@@ -3600,28 +3789,27 @@ function filTile(ds) {
 }
 function filShort(ds) { return ds ? fmtDate(new Date(ds + 'T12:00:00'), { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
 
-// Rail card under Coming up: the next few deadlines and what needs a date.
-function renderFilingsCard() {
+// Rail card under Coming up: the next few things that need him, filings and bills alike.
+function renderDueCard() {
   const el = document.getElementById('railFil');
   if (!el) return;
-  const live = filLive();
-  const dated = live.filter(filDue).sort(filByDue);
-  const undated = live.length - dated.length;
-  const late = dated.filter(f => filDays(f) < 0).length;
-  const rows = dated.slice(0, 4).map(f => {
-    const d = filDays(f);
-    return `<div class="fl-row ${filTone(d)}" onclick="openFilings('${f.id}')">
-      ${filTile(filDue(f))}
-      <div class="fl-x"><span class="ti">${v2Esc(f.title)}</span><span class="sub">${v2Esc(filEnt(f.ent).short)}<i>·</i><b>${filWhen(d)}</b></span></div>
+  const undated = filLive().filter(f => !filDue(f)).length;
+  const rows = calDue().slice(0, 4).map(x => {
+    const d = calDays(x.on);
+    return `<div class="fl-row ${x.kind === 'filing' ? filTone(d) : d < 0 ? 'late' : d <= 3 ? 'soon' : ''}" onclick="${dueGo(x)}">
+      ${filTile(x.on)}
+      <div class="fl-x"><span class="ti">${v2Esc(x.name)}</span><span class="sub">${x.who ? v2Esc(x.who) + '<i>·</i>' : ''}${x.amt ? money(x.amt) + '<i>·</i>' : ''}<b>${filWhen(d)}</b></span></div>
     </div>`;
   }).join('');
-  setHTML(el, `<h3>Filings <span class="right"><button class="add" type="button" onclick="openFilings()">View all</button></span></h3>
-    ${late ? `<button type="button" class="fl-alert" onclick="openFilings()">${late} overdue. Open filings</button>` : ''}
-    <div class="fl-list">${rows || '<div class="up-empty">No dated filings yet.</div>'}</div>
+  setHTML(el, `<h3>Due <span class="right"><button class="add" type="button" onclick="openCal()">Calendar</button></span></h3>
+    <div class="fl-list">${rows || '<div class="up-empty">Nothing due.</div>'}</div>
     ${undated ? `<button class="later" type="button" onclick="openFilings()">${undated} still need a date</button>` : ''}`);
 }
+// A filing opens on its own page, a bill on its day in the calendar.
+function dueGo(x) { return x.kind === 'filing' ? `openFilings('${x.id}')` : `openCal('${x.on.slice(0, 7)}');calDay('${x.on}')`; }
 
 function openFilings(id) {
+  if (_view !== 'filings') _filBack = _view === 'cal' ? 'cal' : 'day';
   _view = 'filings';
   if (id) { _filOpen = id; _filEnt = 'all'; }
   render();
@@ -3637,6 +3825,8 @@ function filDetailHtml(f) {
     ? `<label class="fl-fld"><span>${f.rec === 'quarter' ? 'Quarter end' : 'Year end'}</span><input class="ae-date" type="date" value="${f.pe || ''}" onchange="setFil('${f.id}','pe',this.value)"><small>Due ${r[2]}${f.pe ? `: ${filShort(filBase(f))}` : ''}</small></label>`
     : `<label class="fl-fld"><span>Due</span><input class="ae-date" type="date" value="${f.due || ''}" onchange="setFil('${f.id}','due',this.value)"></label>`;
   const extField = f.ext !== undefined ? `<label class="fl-fld"><span>Extended deadline</span><input class="ae-date" type="date" value="${f.ext || ''}" onchange="setFil('${f.id}','ext',this.value)"><small>If an extension is filed</small></label>` : '';
+  const ak = 'fa-' + f.id, amt = _filDraft[ak] !== undefined ? _filDraft[ak] : f.amt ? (f.amt / 100).toFixed(2) : '';
+  const amtField = `<label class="fl-fld"><span>Amount</span><input id="${ak}" class="ae-date" type="text" inputmode="decimal" placeholder="&pound;" autocomplete="off" value="${v2Esc(amt)}" oninput="_filDraft['${ak}']=this.value" onchange="filAmt('${f.id}',this)"></label>`;
   const st = f.status || 'todo';
   const seg = [['todo', 'To do'], ['doing', 'In progress']].concat(f.ext ? [['ext', 'Extension filed']] : [])
     .map(([k, l]) => `<button type="button" class="${st === k ? 'on' : ''}" onclick="setFil('${f.id}','status','${k}')">${l}</button>`).join('');
@@ -3647,7 +3837,7 @@ function filDetailHtml(f) {
   const hist = (f.hist || []).slice().reverse().map(h => `<li><b>${h.res === 'notreq' ? 'Not required' : 'Filed'}</b>${h.for ? ` for ${filShort(h.for)}` : ''}<i>·</i>${filShort(h.at)}${h.note ? `<i>·</i>${v2Esc(h.note)}` : ''}</li>`).join('');
   return `<div class="fl-body">
     ${f.info ? `<div class="fl-info">${v2Esc(f.info)}</div>` : ''}
-    <div class="fl-fields">${dateField}${extField}</div>
+    <div class="fl-fields">${dateField}${amtField}${extField}</div>
     <div class="fl-seg">${seg}</div>
     ${steps ? `<div class="fl-steps">${steps}</div>` : ''}
     <textarea id="${nk}" class="fl-note" rows="2" placeholder="Notes, confirmation number, who is doing it&hellip;" oninput="_filDraft['${nk}']=this.value" onchange="filNote('${f.id}',this.value)">${v2Esc(note)}</textarea>
@@ -3723,7 +3913,7 @@ function renderFilingsInto(el) {
     </div>` : '';
 
   el.innerHTML = `<section class="ideas fil">
-    <div class="ideas-h"><h1>Filings</h1><button type="button" class="hdr-link" onclick="_filAdd=!_filAdd;render();document.getElementById('flAddT')?.focus()">+ Add</button><button type="button" class="hdr-link" onclick="goThisWeek()">Back to today</button></div>
+    <div class="ideas-h"><h1>Filings</h1><button type="button" class="hdr-link" onclick="_filAdd=!_filAdd;render();document.getElementById('flAddT')?.focus()">+ Add</button><button type="button" class="hdr-link" onclick="${_filBack === 'cal' ? 'openCal(_calM)' : 'goThisWeek()'}">Back to ${_filBack === 'cal' ? 'calendar' : 'today'}</button></div>
     <p class="fl-verdict">${verdict}</p>
     <div class="fl-stats">
       <div class="fl-stat ${late.length ? 'bad' : ''}"><b>${late.length}</b><span>Overdue</span></div>
@@ -3757,6 +3947,13 @@ function filNote(id, v) {
   f.note = v; delete _filDraft['fn-' + id];
   save();
 }
+function filAmt(id, inp) {
+  const f = filGet(id), p = penceOf(inp.value); if (!f) return;
+  inp.classList.toggle('bad', p === undefined);
+  if (p === undefined) return;
+  f.amt = p; delete _filDraft['fa-' + id];
+  save();
+}
 function filStep(id, i) {
   const f = filGet(id); if (!f) return;
   f.sd = f.sd || {};
@@ -3765,6 +3962,8 @@ function filStep(id, i) {
 }
 function closeFil(id, res) {
   const f = filGet(id); if (!f) return;
+  const ai = document.getElementById('fa-' + id), amt = ai ? penceOf(ai.value) : f.amt || null;
+  if (amt === undefined && res === 'done') { ai.classList.add('bad'); ai.focus(); return; }
   const nk = 'fn-' + id;
   const inp = document.getElementById(nk);
   if (inp) f.note = inp.value;
@@ -3775,8 +3974,10 @@ function closeFil(id, res) {
     return;
   }
   const forDate = filDue(f);
+  delete _filDraft['fa-' + id];
   withUndo(`${f.title}: ${res === 'done' ? (f.rec === 'none' ? 'done' : 'filed') : 'not required'}${f.closesEnt ? '. Its yearly filings are stopped.' : f.rec !== 'none' ? '. Next one is set up.' : ''}`, () => {
-    f.hist = (f.hist || []).concat({ for: forDate, res, at: today(), note: (f.note || '').trim() });
+    f.hist = (f.hist || []).concat({ for: forDate, res, at: today(), note: (f.note || '').trim(), ...(amt && res === 'done' ? { amt } : {}) });
+    if (f.amt) f.amt = null;   // the next one will be a different amount
     f.note = ''; f.sd = {}; f.status = 'todo';
     if (f.closesEnt) {
       // Company closed: state/agent items end now, other yearly items file once more then stop.
@@ -3811,6 +4012,535 @@ function delFil(id) {
   withUndo(`Deleted "${f.title}"`, () => { S.filings = S.filings.filter(x => x.id !== id); save(); render(); });
 }
 
+// ── CALENDAR ──
+// His filings, events and bills on one month. Only bills are stored here:
+// S.bills = [{ id, name, amt (whole pence, or null), date (the first day it is due),
+//   repeat 'monthly'|'yearly'|'none', day (the 31 of a bill whose first day is 28 Feb),
+//   end (the last day it can fall on, once it was changed or stopped),
+//   auto (paid without him, so it counts as paid once its day has gone by),
+//   since (the day he added it: what was due before that counts as paid too),
+//   paid: { period: day it was ticked, or 0 for "not paid after all" }, at (last changed, ms) }]
+// A deleted bill stays as { id, del, at }, so his other devices drop it too.
+var _calM = null;      // the month on show, 'YYYY-MM'
+var _calDone = false;  // the Done rows in the list are unfolded
+var _calDay = null;    // the day whose sheet was opened last
+var _calForm = null;   // what is being typed in that sheet; null while it lists the day
+var _calJust = '';     // the bill just ticked, so its tick is drawn in on the pad
+var _calTicked = -400; // when something was ticked last, in ms
+var _filBack = 'day';  // where the Filings page goes back to
+
+// ── Bills ──
+// One that came in damaged is left out: without a name or a day it would stop the whole page.
+function billsLive() { return (S.bills || []).filter(b => b && !b.del && typeof b.name === 'string' && typeof b.date === 'string'); }
+function billGet(id) { return billsLive().find(b => b.id === id); }
+function billTouch(b) { b.at = Math.max(Date.now(), (b.at || 0) + 1); }
+function billDays(b, from, to) { return repDays(b.date, b.repeat, from, b.end && b.end < to ? b.end : to, b.day); }
+function billPeriod(b, on) { return b.repeat === 'monthly' ? on.slice(0, 7) : b.repeat === 'yearly' ? on.slice(0, 4) : 'once'; }
+function billPaid(b, on) {
+  const p = (b.paid || {})[billPeriod(b, on)];
+  return p === undefined ? on < (b.auto ? today() : b.since || '') : !!p;
+}
+// Stops a bill from `on`. The days before that stay where they were; with none left it is deleted.
+function billCut(b, on) {
+  const end = filAddDays(on, -1);
+  if (b.repeat !== 'none' && b.date <= end) { b.end = end; billTouch(b); return; }
+  const gone = { id: b.id, del: 1, at: b.at };
+  billTouch(gone);
+  S.bills = S.bills.map(x => x.id === b.id ? gone : x);
+}
+// Saves what the form says about the bill on `on`. A new amount or day starts from there: what has
+// already gone by keeps the amount and day it had, so the old bill stops and a new one carries on.
+function billSave(id, on, next) {
+  const b = id ? billGet(id) : null;
+  if (!b) { S.bills.push({ id: 'bill' + uid(), ...next, since: today(), paid: {}, at: Date.now() }); return; }
+  const same = next.date === on;
+  const day = same ? b.day || Number(b.date.slice(8)) : Number(next.date.slice(8));
+  if (same && ['amt', 'repeat', 'auto'].every(k => b[k] === next[k])) { b.name = next.name; billTouch(b); return; }
+  // The tick on the one he opened stays with it, whatever day it moves to.
+  const paid = { ...b.paid }, tick = paid[billPeriod(b, on)], to = billPeriod(next, next.date);
+  if (tick === undefined) delete paid[to]; else paid[to] = tick;
+  // One that stops paying itself does so from today: what has gone by was paid.
+  const carry = { ...next, day, since: b.auto && !next.auto ? today() : b.since, paid };
+  // One that already stops still stops, so it can't run into the one that took over from it.
+  if (b.end) carry.end = next.date > b.end ? next.date : b.end;
+  if (b.date === on) { Object.assign(b, carry); billTouch(b); return; }
+  billCut(b, next.date < on ? next.date : on);
+  S.bills.push({ id: 'bill' + uid(), ...carry, at: Date.now() });
+}
+// Every change to a bill goes through here. Undo puts the bills back with a newer stamp,
+// so a device that already took the change takes the undo as well.
+function billsDo(label, fn) {
+  const was = new Map(JSON.parse(JSON.stringify(S.bills)).map(b => [b.id, b]));
+  fn();
+  const changed = new Set(S.bills.filter(b => (was.get(b.id) || {}).at !== b.at).map(b => b.id));
+  save(); render();
+  toast(label, { label: 'Undo', fn: () => {
+    S.bills = S.bills.map(b => {
+      if (!changed.has(b.id)) return b;
+      const back = { ...(was.get(b.id) || { id: b.id, del: 1 }), at: b.at };
+      billTouch(back);
+      return back;
+    });
+    save(); render();
+  }});
+}
+// Two copies of the bills made into one: the newest version of each bill wins. The rest of S is
+// last-write-wins as a whole, which is how a phone that hasn't synced can wipe what it never saw.
+function billsMerge(a, b) {
+  const out = new Map();
+  for (const x of [...(a || []), ...(b || [])]) {
+    if (x && x.id && (!out.has(x.id) || (x.at || 0) > (out.get(x.id).at || 0))) out.set(x.id, x);
+  }
+  return [...out.values()];
+}
+// True when `a` has a bill that `b` is missing or holds an older copy of.
+function billsAhead(a, b) {
+  const at = new Map(billsMerge(b).map(x => [x.id, x.at || 0]));
+  return (a || []).some(x => x && x.id && (!at.has(x.id) || (x.at || 0) > at.get(x.id)));
+}
+// A restored backup replaces what is here, so its bills count as the newest there are.
+function billsReplace(before) {
+  const now = Date.now(), kept = new Set(S.bills.map(b => b.id));
+  S.bills = S.bills.map(b => ({ ...b, at: now }))
+    .concat((before || []).filter(b => !kept.has(b.id)).map(b => ({ id: b.id, del: 1, at: now })));
+}
+
+// ── Money ──
+function money(p, short) {
+  const n = Math.abs(p), pence = String(n % 100).padStart(2, '0');
+  return (p < 0 ? '-' : '') + '£' + String(Math.floor(n / 100)).replace(/\B(?=(\d{3})+$)/g, ',') + (short && n % 100 === 0 ? '' : '.' + pence);
+}
+// What was typed, in pence. Null when it was left empty, undefined when it isn't an amount.
+function penceOf(text) {
+  const t = String(text || '').replace(/[£,\s]/g, '');
+  if (!t) return null;
+  return /^\d{1,8}(\.\d*)?$|^\.\d+$/.test(t) ? Math.round(Number(t) * 100) : undefined;
+}
+
+// ── What is on which day ──
+// { kind 'bill'|'filing'|'event', id, on, name, who, amt, time, done, late, tick (can be ticked), weekly, mufc }
+function billItem(b, on) {
+  const done = billPaid(b, on);
+  return { kind: 'bill', id: b.id, on, name: b.name, amt: b.amt, done, late: !done && on < today(), tick: true };
+}
+function filItem(f, on, live) {
+  const who = filEnt(f.ent).short, name = f.title || '';
+  return { kind: 'filing', id: f.id, on, name, who: name.includes(who) ? '' : who, auth: f.auth, amt: live && f.amt || null, done: false, late: on < today(), tick: live };
+}
+// The day a filing is due now, then the days it will roll on to (the same steps closeFil takes).
+function filItems(f, from, to) {
+  const out = [], n = f.rec === 'quarter' ? 3 : f.rec === 'none' ? 0 : 12;
+  for (const h of f.hist || []) if (h.for && h.for >= from && h.for <= to) out.push({ ...filItem(f, h.for), amt: h.amt || null, done: true, late: false });
+  if (f.status === 'done') return out;
+  let x = f, on = filDue(f);
+  while (on && on <= to) {
+    if (on >= from) out.push(filItem(f, on, x === f));
+    if (!n) break;
+    x = { ...x, status: 'todo', pe: x.pe && filAddMonths(x.pe, n), due: x.due && filAddMonths(x.due, n) };
+    on = filDue(x);
+  }
+  return out;
+}
+// Things to pay or file first, the biggest on top, then events by time.
+function calSort(a, b) {
+  return a.on.localeCompare(b.on) || (a.kind === 'event') - (b.kind === 'event') || (b.amt || 0) - (a.amt || 0)
+    || (a.time || '').localeCompare(b.time || '') || a.name.localeCompare(b.name) || a.id.localeCompare(b.id);
+}
+function calItems(from, to) {
+  const out = [];
+  for (const b of billsLive()) for (const on of billDays(b, from, to)) out.push(billItem(b, on));
+  for (const f of S.filings || []) out.push(...filItems(f, from, to));
+  for (const ev of S.events || []) {
+    const p = evParts(ev);
+    for (const on of repDays(ev.date, ev.repeat, from, to)) out.push({ kind: 'event', id: ev.id, on, name: p.title, who: p.sub.replace(/ · /g, ', '), amt: null, time: ev.time || '', done: false, late: false, tick: false, weekly: ev.repeat === 'weekly', mufc: !!ev.mufc });
+  }
+  return out.sort(calSort);
+}
+// Gone by and not done: an overdue filing, and every day a bill was due that nobody ticked.
+function calMissed() {
+  const tk = today(), out = [];
+  for (const b of billsLive()) {
+    // Only these can still be open: what came after he added it, or a day he took the tick off.
+    const from = Object.values(b.paid || {}).includes(0) ? b.date : b.auto ? tk : b.since || b.date;
+    for (const on of billDays(b, from, filAddDays(tk, -1))) out.push(billItem(b, on));
+  }
+  for (const f of filLive()) if (filDue(f) && filDue(f) < tk) out.push(filItem(f, filDue(f), true));
+  return out.filter(x => !x.done).sort(calSort);
+}
+// Everything that needs him, soonest first: filings, and bills that don't pay themselves.
+function calDue() {
+  const tk = today(), far = filAddDays(tk, 400), out = [];
+  for (const b of billsLive()) {
+    const on = b.auto ? null : billDays(b, tk, far).find(d => !billPaid(b, d));
+    if (on) out.push(billItem(b, on));
+  }
+  for (const f of filLive()) if (filDue(f) >= tk) out.push(filItem(f, filDue(f), true));
+  return calMissed().concat(out.sort(calSort));
+}
+function calDays(on) { return Math.round((new Date(on + 'T12:00:00') - new Date(today() + 'T12:00:00')) / 864e5); }
+
+// ── One month ──
+function calShift(m, by) { const [y, mo] = m.split('-').map(Number); return dayIn(y, mo - 1 + by, 1).slice(0, 7); }
+function calName(m, year) { return fmtDate(new Date(m + '-01T12:00:00'), year ? { month: 'long', year: 'numeric' } : { month: 'long' }); }
+// Whole weeks from Monday, never fewer than five so most pages have the same rows.
+// Days from the months either side are marked `out`.
+function calMonth(m) {
+  const [y, mo] = m.split('-').map(Number), tk = today(), last = dayIn(y, mo - 1, 31);
+  const from = toDateStr(getMon(new Date(m + '-01T12:00:00')));
+  const end = filAddDays(toDateStr(getMon(new Date(last + 'T12:00:00'))), 6), five = filAddDays(from, 34);
+  const to = end > five ? end : five;
+  const by = {}, weeks = [];
+  for (const x of calItems(from, to)) (by[x.on] = by[x.on] || []).push(x);
+  for (let on = from; on <= to; on = filAddDays(on, 1)) {
+    if (!weeks.length || weeks[weeks.length - 1].length === 7) weeks.push([]);
+    weeks[weeks.length - 1].push({ on, n: Number(on.slice(8)), out: on.slice(0, 7) !== m, now: on === tk, past: on < tk, items: by[on] || [] });
+  }
+  return { m, name: calName(m), year: y, weeks };
+}
+// The list beside the month, and the one figure on top of it. This month also carries what was missed before it.
+function calOwed(m) {
+  const [y, mo] = m.split('-').map(Number), now = today().slice(0, 7), first = m + '-01';
+  const rows = (m === now ? calMissed().filter(x => x.on < first) : []).concat(calItems(first, dayIn(y, mo - 1, 31)).filter(x => x.kind !== 'event'));
+  const open = rows.filter(x => !x.done), done = rows.filter(x => x.done);
+  const sum = list => list.reduce((n, x) => n + (x.amt || 0), 0);
+  const past = m < now, amt = sum(past ? done : open), when = m === now ? 'this month' : 'in ' + calName(m);
+  return {
+    open, done,
+    title: amt ? money(amt) : open.length ? 'To do' : done.length ? 'All done' : 'Nothing due',
+    label: (amt ? past ? 'paid ' : m === now ? 'left to pay ' : 'to pay ' : '') + when,
+  };
+}
+
+// ── Logos ── the same names as ZonBox. A name counts when it is there as a whole word.
+// Pictures of 256px, not vectors: tilted this small, a graphics card draws a picture smoother.
+const CAL_LOGOS = [
+  [/\bamazon\b/i, 'amazon'], [/\bkeepa\b/i, 'keepa'], [/\bseller ?amp\b/i, 'selleramp'], [/\bseller ?fuse\b/i, 'sellerfuse'],
+  [/\b(openai|chat ?gpt)\b/i, 'openai'], [/\b(link my books|lmb)\b/i, 'link-my-books'], [/\b(quick ?books|qbo)\b/i, 'quickbooks'],
+  [/\bxero\b/i, 'xero'], [/\b(hmrc|vat|paye|corporation tax|self assessment|companies house)\b/i, 'gov-uk'],
+];
+const CAL_PICS = [
+  [/\binsurance\b/i, '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>'],
+  [/(card|\bamex)\b/i, '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>'],
+  [/\b(rent|storage|warehouse|unit)\b/i, '<path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"/><path d="M6 13h12M6 17h12"/>'],
+  [/\b(accountant|accounts|bookkeep(er|ing))\b/i, '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>'],
+  [/\b(wages|salary|payroll|staff)\b/i, '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.128a4 4 0 0 1 0 7.744"/>'],
+  [/\b(van|courier|postage|shipping|fuel)\b/i, '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>'],
+];
+const calIcon = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+const CAL_DOC = '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>';
+// What stands for a bill or a filing: its logo, a picture for the usual kinds, or its initials.
+function calLogo(x, cls = 'lg') {
+  const hit = table => (table.find(([re]) => re.test(`${x.name} ${x.auth || ''}`)) || [])[1];
+  const logo = hit(CAL_LOGOS);
+  if (logo) return `<span class="${cls}"><img src="logos/${logo}.png" alt="" draggable="false"></span>`;
+  const pic = x.kind === 'filing' ? CAL_DOC : hit(CAL_PICS);
+  const letters = x.name.trim().split(/\s+/).slice(0, 2).map(w => [...w][0]).join('').toUpperCase();
+  return `<span class="${cls} own">${pic ? calIcon(pic) : v2Esc(letters)}</span>`;
+}
+
+// ── The page ──
+function openCal(m) {
+  _calM = m || viewDay.slice(0, 7);
+  _calJust = '';
+  _view = 'cal';
+  render();
+  window.scrollTo(0, 0);
+}
+function toggleCal() { if (_view === 'cal') goThisWeek(); else openCal(); }
+
+function renderCalInto(el) {
+  document.title = 'Calendar · Daily OS';
+  let pad = document.getElementById('cal');
+  if (!pad) {
+    el.innerHTML = '<section class="pad" id="cal"><div class="pad-page"></div></section>';
+    pad = el.firstElementChild;
+    calSwipe(pad);
+  }
+  // A page in the middle of turning is left alone. It is drawn afresh when it lands.
+  if (!pad.turning) setHTML(pad.firstElementChild, calPage(_calM));
+}
+// Goes on or back a month, or to this one with 0. `still` is for the keyboard: no page turning.
+function calTurn(by, still) {
+  const from = _calM, to = by ? calShift(from, by) : today().slice(0, 7), pad = document.getElementById('cal');
+  if (!pad || to === from) return;
+  const held = pad.contains(document.activeElement) && document.activeElement.dataset.turn;
+  _calM = to;
+  _calJust = '';
+  turnPage(pad, 0, to > from ? 1 : -1, n => calPage(n ? _calM : from), still);
+  pad.firstElementChild._html = null;   // the turn drew it, not setHTML
+  render();
+  if (held) pad.querySelector(`.pad-page [data-turn="${held}"]`)?.focus();
+}
+// A finger moving sideways turns the page.
+function calSwipe(pad) {
+  let at = null;
+  pad.addEventListener('touchstart', e => { at = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+  pad.addEventListener('touchend', e => {
+    if (!at) return;
+    const x = e.changedTouches[0].clientX - at.clientX, y = e.changedTouches[0].clientY - at.clientY;
+    at = null;
+    if (Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(y)) calTurn(x < 0 ? 1 : -1);
+  }, { passive: true });
+}
+
+// One page of the pad. A day shows its number, or its stickers with the number as a badge,
+// and what is on that day written underneath.
+function calPage(m) {
+  const c = calMonth(m);
+  const day = d => {
+    // Things that happen every week are on the day's sheet, not on the pad.
+    const items = d.items.filter(x => !x.weekly), due = items.filter(x => x.kind !== 'event'), evs = items.filter(x => x.kind === 'event');
+    const stuck = due.slice(0, 3).reverse();   // the biggest goes last, so it lands on top
+    const done = due.length && due.every(x => x.done), late = due.some(x => x.late);
+    const says = items.map(x => (x.mufc ? 'vs ' : '') + x.name + (x.amt ? ' ' + money(x.amt) : '') + (x.done ? (x.kind === 'filing' ? ', filed' : ', paid') : x.late ? ', late' : ''));
+    const date = `<span class="pad-date">${done ? V2_CHECK : ''}${d.n}</span>`;
+    const note = x => `<span>${x.mufc ? '<i>vs</i> ' : ''}${v2Esc(x.name)}</span>`;
+    // Pointing at a day says what its stickers are and what they cost. An event the pad already spells out isn't said twice (`ev`).
+    const spelt = evs.length < 3, tip = x => `<span${x.kind === 'event' && spelt ? ' class="ev"' : ''}>${note(x)}${x.amt ? `<b>${money(x.amt)}</b>` : ''}</span>`;
+    return `<button type="button" class="pad-day${d.out ? ' out' : ''}${d.past ? ' past' : ''}${d.now ? ' today' : ''}${late ? ' late' : ''}${due.some(x => x.id + x.on === _calJust) ? ' just' : ''}" data-on="${d.on}" onclick="calDay('${d.on}')" aria-label="${v2Esc([calDayName(d.on), ...says].join('. '))}">${
+      stuck.length ? `<span class="pad-stickers"${stuck.length > 1 ? ` data-many="${stuck.length}"` : ''}>${stuck.map(x => calLogo(x, 'pad-sticker')).join('')}${date}</span>` : `<span class="pad-number">${d.n}</span>`}${
+      evs.length ? `<span class="pad-notes">${evs.slice(0, evs.length > 2 ? 1 : 2).map(note).join('')}${evs.length > 2 ? `<span>+${evs.length - 1} more</span>` : ''}</span>` : ''}${
+      items.length ? `<span class="pad-tip${due.length || !spelt ? '' : ' ev'}">${items.map(tip).join('')}</span>` : ''}</button>`;
+  };
+  const turn = (by, label, path) => `<button type="button" data-turn="${by}" aria-label="${label}" onclick="calTurn(${by}, !event.detail)">${calIcon(path)}</button>`;
+  return `<div class="pad-sheet" style="--weeks:${c.weeks.length}">
+    <div class="pad-head"><h1 class="pad-title">${c.name} <span>${c.year}</span></h1><div class="pad-tools">${m === today().slice(0, 7) ? '' : '<button type="button" class="pad-now" onclick="calTurn(0, !event.detail)">This month</button>'}${turn(-1, 'Previous month', '<path d="m15 18-6-6 6-6"/>')}${turn(1, 'Next month', '<path d="m9 18 6-6-6-6"/>')}<button type="button" class="pad-x" aria-label="Close the calendar" title="Close (Esc)" onclick="goThisWeek()">${V2_ICO.x}</button></div></div>
+    <div class="pad-grid">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(w => `<span class="pad-weekday">${w}</span>`).join('')}${c.weeks.flat().map(day).join('')}</div>
+  </div>`;
+}
+function calDayName(on) {
+  const o = { weekday: 'long', day: 'numeric', month: 'long' };
+  if (on.slice(0, 4) !== today().slice(0, 4)) o.year = 'numeric';
+  return fmtDate(new Date(on + 'T12:00:00'), o);
+}
+
+// One line in the list beside the pad (`dated`: its sticker carries the date, as on the pad)
+// or on a day's sheet. A day with only events on it needs no ticks or logos (`plain`).
+function calRow(x, dated, plain) {
+  const at = `'${x.kind}','${x.id}','${x.on}'`;
+  const tick = plain ? '' : x.tick
+    ? `<button type="button" class="tck ${x.done ? 'done' : ''}" aria-pressed="${x.done}" aria-label="${v2Esc(x.name)}: ${x.kind === 'filing' ? 'filed' : 'paid'}" onclick="calTick(${at})">${V2_CHECK}</button>`
+    : `<span class="tck ${x.done ? 'done' : 'none'}">${V2_CHECK}</span>`;
+  const other = dated && x.on.slice(0, 7) !== _calM ? fmtDate(new Date(x.on + 'T12:00:00'), { day: 'numeric', month: 'long' }) : '';
+  const small = [x.who, other].filter(Boolean).join(', ');
+  return `<div class="cr${x.done ? ' done' : ''}${x.late ? ' late' : ''}" data-on="${x.on}">${tick}<button type="button" class="cr-b" onclick="calOpen(${at})">
+      ${plain ? '' : `<span class="cr-l">${x.kind === 'event' ? `<span class="lg ev">${V2_ICO.cal}</span>` : calLogo(x)}${dated ? `<span class="pad-date">${Number(x.on.slice(8))}</span>` : ''}</span>`}
+      <span class="cr-n">${x.mufc ? '<i class="vs">vs</i> ' : ''}${v2Esc(x.name)}${small ? `<small>${v2Esc(small)}</small>` : ''}</span>
+      ${x.amt ? `<b>${money(x.amt)}</b>` : x.time && !evRange(x.who) ? `<b>${v2Esc(x.time)}</b>` : ''}</button></div>`;
+}
+function renderCalRail() {
+  const el = document.getElementById('railCal');
+  if (!el || _view !== 'cal') return;
+  const o = calOwed(_calM), first = !billsLive().length, undated = filLive().filter(f => !filDue(f)).length;
+  // Folded away once there is something above them; a month that is over just lists them.
+  const fold = o.open.length && o.done.length, top = el.querySelector('.cl-l')?.scrollTop;
+  setHTML(el, `<div class="cl-h"><h2>${o.title}</h2>${first ? '' : '<button type="button" class="add" onclick="calAdd()">+ Add</button>'}</div>
+    <p class="cl-s">${o.label}</p>
+    <div class="cl-l">${first ? '<button type="button" class="btn cl-first" onclick="calAdd()">Add a bill</button>' : ''}${o.open.map(x => calRow(x, true)).join('')}${
+      fold ? `<button type="button" class="cl-f" aria-expanded="${_calDone}" onclick="_calDone=!_calDone;render()">Done<span class="chev ${_calDone ? 'open' : ''}">&#9660;</span></button>` : ''}${
+      !fold || _calDone ? o.done.map(x => calRow(x, true)).join('') : ''}</div>
+    <button class="later" type="button" onclick="openFilings()">${undated ? `${undated} ${undated === 1 ? 'filing needs' : 'filings need'} a date` : 'All filings'}</button>`);
+  if (top) el.querySelector('.cl-l').scrollTop = top;
+}
+// Pointing at a line in the list shows its day on the pad.
+function calPoint(on) {
+  document.querySelectorAll('.pad-day.picked').forEach(d => d.classList.remove('picked'));
+  if (on) document.querySelector(`.pad-page .pad-day[data-on="${on}"]`)?.classList.add('picked');
+}
+
+function calTick(kind, id, on) {
+  // The second half of a double click would tick the next line, which has just moved up under it.
+  if (performance.now() - _calTicked < 400) return;
+  _calTicked = performance.now();
+  if (kind === 'filing') {
+    // Closing a company down stops its other filings too, so that one is only done from its own page.
+    if (filGet(id)?.closesEnt) { calClose(); openFilings(id); } else closeFil(id, 'done');
+    return;
+  }
+  const b = billGet(id);
+  if (!b) return;
+  const paid = billPaid(b, on);
+  _calJust = paid ? '' : id + on;
+  billsDo(`${b.name} ${paid ? 'not paid' : 'paid'}.`, () => {
+    b.paid = { ...b.paid, [billPeriod(b, on)]: paid ? 0 : today() };
+    billTouch(b);
+  });
+}
+function calOpen(kind, id, on) {
+  if (kind === 'filing') { calClose(); openFilings(id); return; }
+  if (kind === 'event') { calClose(); editEvent(id); return; }
+  const b = billGet(id);
+  if (b) calForm({ kind, id, on, name: b.name, amt: b.amt == null ? '' : (b.amt / 100).toFixed(2), date: on, repeat: b.repeat, auto: !!b.auto, set: true });
+}
+
+// ── A day's sheet: what is on it, or the form to add or change one thing ──
+function calDay(on) {
+  _calDay = on;
+  if (!calItems(on, on).length) { calForm({ kind: 'bill', date: on, day: on }); return; }
+  _calForm = null;
+  calSheet(true);
+}
+function calAdd() { calForm({ kind: 'bill', date: _calM === today().slice(0, 7) ? today() : _calM + '-01' }); }
+function calForm(f) {
+  _calForm = { name: '', amt: '', time: '', repeat: f.kind === 'event' ? 'none' : 'monthly', auto: f.kind !== 'event', ...f };
+  calSheet(true);
+}
+function calClose() { document.getElementById('cal-modal')?.remove(); _calForm = null; }
+// Draws the sheet if it is open; `open` puts it up first. What is being typed is never drawn over.
+function calSheet(open) {
+  let m = document.getElementById('cal-modal');
+  if (!m && !open || !open && _calForm) return;
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'cal-modal';
+    m.innerHTML = '<div role="dialog" aria-modal="true" tabindex="-1"></div>';
+    // Enter saves from a field, but on a button it presses that button.
+    m.firstChild.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('button')) e.stopPropagation(); });
+    document.body.appendChild(m);
+    wireModal(m);
+  }
+  const held = m.contains(document.activeElement);
+  setHTML(m.firstChild, _calForm ? calFormHtml() : calDayHtml());
+  // A new one starts with its name. Changing one doesn't: that would throw a phone's keyboard up over it.
+  if (open) (_calForm && !_calForm.id && document.getElementById('cf-name') || m.firstChild).focus();
+  else if (held && !m.contains(document.activeElement)) m.firstChild.focus();   // or Esc would stop working
+}
+function calDayHtml() {
+  const items = calItems(_calDay, _calDay), plain = items.every(x => x.kind === 'event');
+  return `<div class="cs-h"><h2>${calDayName(_calDay)}</h2><button type="button" class="cs-x" aria-label="Close" onclick="calClose()">${V2_ICO.x}</button></div>
+    <div class="cs-l">${items.map(x => calRow(x, false, plain)).join('')}</div>
+    <div class="cs-f"><button type="button" class="ae-btn" onclick="calClose();jumpToDate('${_calDay}')">Open day</button><span></span><button type="button" class="qa-btn" onclick="calForm({kind:'bill',date:_calDay})">Add</button></div>`;
+}
+function calFormHtml() {
+  const f = _calForm, ev = f.kind === 'event';
+  const reps = ev ? [['none', 'Once'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['yearly', 'Yearly']] : [['monthly', 'Monthly'], ['yearly', 'Yearly'], ['none', 'Once']];
+  const kind = (k, l) => `<button type="button" class="${f.kind === k ? 'on' : ''}" aria-pressed="${f.kind === k}" onclick="calKind('${k}')">${l}</button>`;
+  const date = `<input id="cf-date" class="qa-inp" type="date" aria-label="Date" value="${v2Esc(f.date)}" oninput="this.classList.remove('bad')">`;
+  return `<div class="cs-h">${f.id ? '<h2>Edit bill</h2>' : `<div class="fl-seg">${kind('bill', 'Bill')}${kind('event', 'Event')}</div>`}<button type="button" class="cs-x" aria-label="Close" onclick="calClose()">${V2_ICO.x}</button></div>
+    <div class="cf">
+      <input id="cf-name" class="qa-inp" type="text" placeholder="Name" aria-label="Name" autocomplete="off" value="${v2Esc(f.name)}">
+      ${ev ? date + `<input id="cf-time" class="qa-inp" type="time" aria-label="Time" value="${v2Esc(f.time)}">`
+        : `<label class="cf-amt"><span>£</span><input id="cf-amt" class="qa-inp" type="text" inputmode="decimal" placeholder="0.00" aria-label="Amount in pounds" autocomplete="off" value="${v2Esc(f.amt)}" oninput="this.classList.remove('bad')"></label>` + date}
+      <select id="cf-rep" class="qa-inp" aria-label="Repeats" onchange="calRep(this.value)">${reps.map(([v, l]) => `<option value="${v}" ${f.repeat === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      ${ev ? '' : `<label class="cf-auto"><input id="cf-auto" type="checkbox" ${f.auto ? 'checked' : ''} onchange="_calForm.set=true">Paid automatically</label>`}
+    </div>
+    <div class="cs-f">${f.id ? `<button type="button" class="ae-btn fl-del" onclick="calDelete()">Delete</button>` : f.day ? `<button type="button" class="ae-btn" onclick="calClose();jumpToDate('${f.day}')">Open day</button>` : ''}<span></span><button type="button" class="ae-btn" onclick="calClose()">Cancel</button><button type="button" class="qa-btn" onclick="calSave()">Save</button></div>`;
+}
+function calRead() {
+  const f = _calForm, get = id => document.getElementById(id);
+  f.name = get('cf-name').value; f.date = get('cf-date').value; f.repeat = get('cf-rep').value;
+  if (get('cf-amt')) f.amt = get('cf-amt').value;
+  if (get('cf-time')) f.time = get('cf-time').value;
+  if (get('cf-auto')) f.auto = get('cf-auto').checked;
+}
+// Bill or event: what is typed so far comes along.
+function calKind(k) {
+  if (_calForm.kind === k) return;
+  calRead();
+  calForm({ ..._calForm, kind: k, repeat: k === 'event' ? 'none' : 'monthly' });
+}
+// Most repeating bills pay themselves and most one-offs don't. Once he has said which, that stays.
+function calRep(v) { const c = document.getElementById('cf-auto'); if (c && !_calForm.set) c.checked = v !== 'none'; }
+function calSave() {
+  calRead();
+  const f = _calForm, name = f.name.trim(), amt = penceOf(f.amt), field = id => document.getElementById(id);
+  const date = f.date.replace(/^00(?=\d\d-)/, '20');   // he types 28 12 26, and the browser takes that as the year 26
+  if (!name) { field('cf-name').focus(); return; }
+  if (!/^20\d\d-/.test(date)) { field('cf-date').classList.add('bad'); field('cf-date').focus(); return; }
+  if (f.kind === 'bill' && amt === undefined) { field('cf-amt').classList.add('bad'); field('cf-amt').focus(); return; }
+  calClose();
+  if (_view === 'cal') _calM = date.slice(0, 7);   // where it has just gone
+  if (f.kind === 'bill') {
+    billsDo(`${name} ${f.id ? 'saved' : 'added'}.`, () => billSave(f.id, f.on, { name, amt, date, repeat: f.repeat, auto: f.auto }));
+    return;
+  }
+  withUndo(`${name} added.`, () => { S.events.push({ id: uid(), text: name, date, repeat: f.repeat, time: f.time || null, reminder: null }); save(); render(); });
+}
+function calDelete() {
+  const { id, on } = _calForm, b = billGet(id);
+  calClose();
+  if (b) billsDo(`${b.name} deleted.`, () => billCut(b, on));
+}
+
+// ── TURNING THE PAGE ── from the ZonBox dashboard, with the pad.
+// A page goes over the rings as real paper does: its bottom edge lifts, the sheet rolls up
+// towards the top showing its blank back, goes over the rings and slips down behind. Worked
+// out as keyframes for four plain elements, each as wide as the page and starting at its top
+// edge, so the browser runs it smoothly without a picture or a canvas:
+//   front  the page itself, tipped towards you and cut off where the roll is
+//   bend   the shade on it just above the roll
+//   roll   the back of the sheet, sitting on the pad's top edge
+//   cast   the shadow it drops on the page below
+const turnPage = (() => {
+  const ROLL = 120, BEND = 150;          // how tall those two are, in px
+  const EYE = 2600;                      // how far away the reader is: nearer makes the lifted edge look wider
+  const TIP = 34, LEAN = 4.4;            // the most the page tips up, and the roll leans, in degrees
+  const MOMENTS = 36;
+  const rad = degrees => (degrees * Math.PI) / 180;
+  const between = (from, to, at) => {
+    const x = Math.min(1, Math.max(0, (at - from) / (to - from)));
+    return x * x * (3 - 2 * x);
+  };
+
+  // The sheet at one moment: 0 is flat on the pad, 1 is gone behind it.
+  function curlAt(at, width, height) {
+    const p = between(0, 1, at);
+    const line = (height + 2) * Math.max(0, 1 - p / 0.86);
+    const back = Math.max(2, Math.min(ROLL, height * 0.25) * between(0.08, 0.6, p) * (1 - between(0.83, 1, p)));
+    const tip = TIP * between(0, 0.8, p);
+    const lean = -LEAN * Math.sin(Math.PI * Math.min(1, p / 0.94)) ** 0.8;
+    // Where a height on the screen is on the tipped page.
+    const onPage = y => y / (Math.cos(rad(tip)) + (y * Math.sin(rad(tip))) / EYE);
+    const wide = 1 / (1 - (onPage(line) * Math.sin(rad(tip))) / EYE);
+    const rise = (width / 2) * wide * Math.tan(rad(-lean));
+    return { line, back, tip, lean, wide, cut: [onPage(line - 1 + rise), onPage(line - 1 - rise)], behind: line < 9 };
+  }
+
+  // The whole turn, evenly spaced in time: played with linear easing, and backwards to bring a page back.
+  function curlKeyframes(width, height) {
+    const frames = { front: [], bend: [], roll: [], cast: [] };
+    const px = n => `${n.toFixed(2)}px`;
+    for (let i = 0; i <= MOMENTS; i++) {
+      const at = i / MOMENTS;
+      const { line, back, tip, lean, wide, cut: [left, right], behind } = curlAt(at, width, height);
+      const lifted = between(0, 0.3, at);
+      const gone = behind ? between(1, 0.86, at) : 1;
+      frames.front.push({
+        transform: `perspective(${EYE}px) rotateX(${tip.toFixed(3)}deg)`,
+        clipPath: `polygon(0 0, 100% 0, 100% ${px(right)}, 0 ${px(left)})`,
+      });
+      frames.bend.push({ transform: `translateY(${px((left + right) / 2 - BEND)}) rotate(${lean.toFixed(3)}deg)`, opacity: lifted });
+      frames.roll.push({
+        transform: `translateY(${px(line - ROLL)}) rotate(${lean.toFixed(3)}deg) scale(${(wide * 1.008).toFixed(4)}, ${(back / ROLL).toFixed(4)})`,
+        zIndex: behind ? -1 : 4,
+      });
+      frames.cast.push({ transform: `translateY(${px(line)}) rotate(${lean.toFixed(3)}deg) scaleX(${wide.toFixed(4)})`, opacity: lifted * gone });
+    }
+    return frames;
+  }
+
+  // Turns the pad from one page to another. draw(n) gives the HTML of page n (a .pad-sheet). Going on,
+  // the page curls up over the rings; going back, it comes down again. `still` skips the movement.
+  // Safe to call again while a page is turning. Don't redraw .pad-page while pad.turning is set.
+  return function (pad, from, to, draw, still = false) {
+    const page = pad.querySelector('.pad-page');
+    const clear = () => { (pad.turning || []).forEach(run => run.cancel()); pad.turning = null; pad.querySelectorAll('.pad-front, .pad-under, .pad-roll').forEach(e => e.remove()); };
+    clear();
+    if (still || from === to || !page.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      page.innerHTML = draw(to);
+      if (!still && page.animate) page.animate([{ opacity: 0 }, { opacity: 1 }], 160);
+      return;
+    }
+    // The later page always lies underneath; the earlier one is the sheet that moves.
+    page.innerHTML = draw(Math.max(from, to));
+    pad.insertAdjacentHTML('beforeend', `<div class="pad-under"><div class="pad-cast"></div></div><div class="pad-front" inert aria-hidden="true">${draw(Math.min(from, to))}<div class="pad-bend"></div></div><div class="pad-roll"></div>`);
+    const front = pad.querySelector('.pad-front');
+    pad.turning = Object.entries(curlKeyframes(front.offsetWidth, front.offsetHeight)).map(([part, frames]) =>
+      pad.querySelector('.pad-' + part).animate(frames, { duration: to > from ? 680 : 600, direction: to > from ? 'normal' : 'reverse', fill: 'both' }));
+    pad.turning[0].onfinish = () => { page.innerHTML = draw(to); clear(); };
+  };
+})();
+
 function renderMain() {
   const el = document.getElementById('main');
   if (!el) return;
@@ -3819,8 +4549,9 @@ function renderMain() {
   renderCountdownHero();
 
   const app = document.getElementById('app');
-  if (app) app.classList.toggle('view-ideas', _view !== 'day');
+  if (app) { app.classList.toggle('view-ideas', _view !== 'day'); app.classList.toggle('view-cal', _view === 'cal'); }
   if (_view === 'ideas') { renderIdeasInto(el); return; }
+  if (_view === 'cal') { renderCalInto(el); return; }
   if (_view === 'filings') { renderFilingsInto(el); return; }
 
   let htm = syncKey() ? '' : `<div class="sync-warn"><b>This device isn&rsquo;t synced.</b> Tasks from your phone won&rsquo;t show here, and anything you add stays on this device.<button type="button" onclick="openSyncSetup()">Connect</button></div>`;
@@ -3856,6 +4587,9 @@ function evParts(ev) {
   if (ev.location) sub.push(ev.location);
   return { title, sub: sub.join(' · '), home };
 }
+
+// "6:30–7:30pm": the words say when it is, so its own time isn't shown as well.
+function evRange(words) { return /\d(:\d\d)?\s*(am|pm)?\s*[–-]\s*\d/i.test(words); }
 
 function dayEventSpans(day) {
   const isToday = day === today();
@@ -4393,6 +5127,7 @@ function rmRecurring(id) {
 
 function focusQuickAdd() {
   if (_view === 'ideas') { document.getElementById('ideaInp')?.focus(); return; }
+  if (_view === 'cal') { calAdd(); return; }
   document.querySelector('.list[data-zone="list"] .bk-add-inp')?.focus();
 }
 
@@ -4542,7 +5277,7 @@ function renderEvents() {
     const isPinned = isPinnedCountdown(ev.id);
     const subs = ep.sub ? ep.sub.split(' · ') : [];
     if (ep.home && subs[0] === 'Home') subs[0] = '<b class="hm">Home</b>';
-    const hasRange = subs.some(x => /\d(:\d\d)?\s*(am|pm)?\s*[–-]\s*\d/i.test(x));
+    const hasRange = subs.some(evRange);
     const meta = [ev.time && !hasRange ? `<span class="tm">${ev.time}</span>` : '', ...subs].filter(Boolean).join('<i>·</i>');
     return `<div class="ev ${ev.mufc ? 'mufc' : ''} ${ep.home ? 'home' : ''}" onclick="editEvent('${ev.id}')">
       <span class="x ${past ? 'past' : ''}"><span class="ti">${ev.mufc ? '<span class="vs">vs</span>' : ''}${ep.title}${bell}</span>${meta ? `<span class="sub">${meta}</span>` : ''}</span>
@@ -4714,115 +5449,7 @@ function jumpToDate(dateStr) {
   const thisMon = getMon(new Date());
   const diffDays = Math.round((targetMon - thisMon) / 86400000);
   viewWeekOffset = Math.round(diffDays / 7);
-  closeCalendar();
   render();
-}
-
-// ── CUSTOM CALENDAR ──
-let _calMonth = null; // tracks which month is displayed
-let _calOpen = false;
-
-function toggleCalendar() {
-  if (_calOpen) { closeCalendar(); return; }
-  _calMonth = new Date(viewDay + 'T12:00:00');
-  _calOpen = true;
-  renderCalendar();
-  // Close on outside click (delayed to avoid catching the toggle click itself)
-  setTimeout(() => {
-    document.addEventListener('click', _calOutsideClick);
-  }, 10);
-}
-
-function closeCalendar() {
-  _calOpen = false;
-  const el = document.getElementById('calendarDrop');
-  if (el) el.innerHTML = '';
-  document.removeEventListener('click', _calOutsideClick);
-}
-
-function _calOutsideClick(e) {
-  const cal = document.querySelector('.cal');
-  if (cal && !cal.contains(e.target) && !e.target.closest('.today-label')) {
-    closeCalendar();
-  }
-}
-
-function renderCalendar() {
-  const el = document.getElementById('calendarDrop');
-  if (!el || !_calOpen) return;
-
-  const year = _calMonth.getFullYear();
-  const month = _calMonth.getMonth();
-  const monthName = fmtDate(_calMonth, { month: 'long', year: 'numeric' });
-
-  // First day of month and how many days
-  const firstDay = new Date(year, month, 1);
-  const lastDay = new Date(year, month + 1, 0);
-  const daysInMonth = lastDay.getDate();
-
-  // Start on Monday (adjust: Sun=0 → 6, Mon=1 → 0, etc.)
-  let startDow = firstDay.getDay();
-  startDow = startDow === 0 ? 6 : startDow - 1;
-
-  // Days from previous month to fill first row
-  const prevMonthLast = new Date(year, month, 0).getDate();
-
-  // Get event dates for dots
-  const upcoming = getUpcomingEvents();
-  const evDates = new Set(upcoming.map(e => e.nextDate.toLocalDate()));
-
-  let grid = '';
-  // Day of week headers
-  ['Mo','Tu','We','Th','Fr','Sa','Su'].forEach(d => {
-    grid += `<div class="cal-dow">${d}</div>`;
-  });
-
-  // Previous month trailing days
-  for (let i = startDow - 1; i >= 0; i--) {
-    const d = prevMonthLast - i;
-    const dt = new Date(year, month - 1, d);
-    const dk = dt.toLocalDate();
-    grid += `<div class="cal-day other" onclick="jumpToDate('${dk}')">${d}</div>`;
-  }
-
-  // Current month days
-  const tk = today();
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dt = new Date(year, month, d);
-    const dk = dt.toLocalDate();
-    const isToday = dk === tk;
-    const isSelected = dk === viewDay;
-    const hasEv = evDates.has(dk);
-    const cls = ['cal-day'];
-    if (isToday) cls.push('today');
-    if (isSelected) cls.push('selected');
-    if (hasEv) cls.push('has-ev');
-    grid += `<div class="${cls.join(' ')}" onclick="jumpToDate('${dk}')">${d}</div>`;
-  }
-
-  // Next month leading days to fill grid
-  const totalCells = startDow + daysInMonth;
-  const remaining = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
-  for (let d = 1; d <= remaining; d++) {
-    const dt = new Date(year, month + 1, d);
-    const dk = dt.toLocalDate();
-    grid += `<div class="cal-day other" onclick="jumpToDate('${dk}')">${d}</div>`;
-  }
-
-  el.innerHTML = `
-    <div class="cal" onclick="event.stopPropagation()">
-      <div class="cal-hdr">
-        <button class="cal-nav" onclick="calNav(-1)">&#8592;</button>
-        <div class="cal-title">${monthName}</div>
-        <button class="cal-nav" onclick="calNav(1)">&#8594;</button>
-      </div>
-      <div class="cal-grid">${grid}</div>
-    </div>`;
-}
-
-function calNav(dir) {
-  _calMonth.setMonth(_calMonth.getMonth() + dir);
-  renderCalendar();
 }
 
 // ── SEARCH ──
@@ -4937,13 +5564,16 @@ document.addEventListener('click', (e) => {
 
 // ── KEYBOARD ──
 document.addEventListener('keydown', e => {
-  if (['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+  if (['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName) || document.getElementById('cal-modal')) return;
   if (e.key==='n') { focusQuickAdd(); e.preventDefault(); }
   if (e.key==='/') { document.getElementById('searchInp').focus(); e.preventDefault(); }
   if (e.key==='t') { goThisWeek(); }
   if (e.key==='i' && !e.ctrlKey && !e.metaKey && !e.altKey && !document.getElementById('cat-edit-modal')) { openIdeas(); e.preventDefault(); }
-  if (e.key==='ArrowLeft') changeWeek(-1);
-  if (e.key==='ArrowRight') changeWeek(1);
+  if (e.key==='c' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !document.getElementById('cat-edit-modal')) toggleCal();
+  // Esc closes what is open over the calendar first, then the calendar itself.
+  if (e.key==='Escape' && _view==='cal' && !e.defaultPrevented && !document.querySelector('#task-edit-modal, #ev-edit-modal, #cat-edit-modal, #syncSetupOverlay, #dataMenu:not([style*="none"])')) goThisWeek();
+  const turn = e.key==='ArrowLeft' ? -1 : e.key==='ArrowRight' ? 1 : 0;
+  if (turn) _view === 'cal' ? calTurn(turn, true) : changeWeek(turn);
 });
 
 // ── CLEAN OLD DATA ──
@@ -4996,19 +5626,9 @@ function checkReminders() {
     if (ev.reminder == null || !ev.time) continue;
 
     // Find the next occurrence date
-    let evDate = new Date(ev.date + 'T00:00:00');
-    if (ev.repeat === 'yearly') {
-      evDate.setFullYear(now.getFullYear());
-      if (evDate < new Date(todayStr + 'T00:00:00')) evDate.setFullYear(now.getFullYear() + 1);
-    } else if (ev.repeat === 'weekly') {
-      while (evDate < new Date(todayStr + 'T00:00:00')) evDate.setDate(evDate.getDate() + 7);
-    } else if (ev.repeat === 'monthly') {
-      evDate.setFullYear(now.getFullYear());
-      evDate.setMonth(now.getMonth());
-      if (evDate < new Date(todayStr + 'T00:00:00')) evDate.setMonth(now.getMonth() + 1);
-    }
-
-    const evDateStr = evDate.toLocalDate();
+    const evDateStr = repNext(ev.date, ev.repeat, todayStr);
+    if (!evDateStr) continue;
+    const evDate = new Date(evDateStr + 'T00:00:00');
 
     // Build the exact event datetime
     const [eh, em] = ev.time.split(':').map(Number);
@@ -5101,11 +5721,13 @@ function scheduleCloudPush() {
 async function cloudPush() {
   if (!syncKey() || _syncPushing) return;
   _syncPushing = true;
+  const sent = JSON.stringify(S);
   try {
     const out = await syncRpc('dailyos_push', { sync_key: syncKey(), payload: S });
     if (out && out.updated_at) localStorage.setItem(SYNC_TS_LS, out.updated_at);
     setSyncDirty(false);
     syncSetStatus('ok', 'on · up to date');
+    if (JSON.stringify(S) !== sent) scheduleCloudPush();   // changed while that was going up
   } catch (e) {
     syncSetStatus('err', 'offline · will retry');
     clearTimeout(_syncPushTimer);
@@ -5118,6 +5740,7 @@ async function cloudPush() {
 async function cloudPull() {
   if (!syncKey()) return;
   if (syncDirty()) { cloudPush(); return; } // local changes win; push first
+  const was = JSON.stringify(S);
   try {
     const out = await syncRpc('dailyos_pull', { sync_key: syncKey() });
     if (!out) {
@@ -5127,8 +5750,15 @@ async function cloudPull() {
       return;
     }
     if (out.updated_at && out.updated_at !== localStorage.getItem(SYNC_TS_LS)) {
-      adoptState(out.data);
+      const late = JSON.stringify(S) !== was;   // changed here while this was on its way
+      adoptState(late ? { ...syncJoin(JSON.parse(was), S, out.data), bills: out.data.bills } : out.data);
       localStorage.setItem(SYNC_TS_LS, out.updated_at);
+      if (late) { scheduleCloudPush(); return; }
+    } else if (billsAhead(S.bills, out.data && out.data.bills)) {
+      // Nobody has written since, and the copy up there is short of a bill: a phone on an older version
+      // sent it, or this one was closed before it could send. So this one goes up.
+      cloudPush();
+      return;
     }
     syncSetStatus('ok', 'on · up to date');
   } catch (e) {
@@ -5136,10 +5766,34 @@ async function cloudPull() {
   }
 }
 
+// Two copies that both changed, made into one. `was` is what they had in common, `mine` is this device.
+// Each part comes from the side that changed it; where both did, this device's stays. Bills have their own
+// rule, see billsMerge.
+function syncJoin(was, mine, theirs) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (same(was, mine)) return theirs;
+  if (same(was, theirs)) return mine;
+  if (was === undefined) was = Array.isArray(mine) ? [] : {};
+  const all = [was, mine, theirs];
+  if (all.every(x => Array.isArray(x) && x.every(y => y && y.id))) {   // a list of things: thing by thing
+    return Object.values(syncJoin(...all.map(x => Object.fromEntries(x.map(y => [y.id, y])))));
+  }
+  if (!all.every(x => x && typeof x === 'object' && !Array.isArray(x))) return mine;
+  const out = {};
+  for (const k of Object.keys({ ...theirs, ...mine })) {
+    const v = syncJoin(was[k], mine[k], theirs[k]);
+    if (v !== undefined) out[k] = v;
+  }
+  return out;
+}
+
 function adoptState(data) {
+  const bills = S.bills;
   _applyingRemote = true;
   try {
     S = migrateState(data);
+    if (!Array.isArray(S.bills)) S.bills = [];   // see CALENDAR
+    S.bills = billsMerge(S.bills, bills);   // the newest of each one stays, whichever side it was on
     // Same post-load fixups as startup
     if (!S.daysOff) S.daysOff = [];
     if (!S.recurring) S.recurring = [];
@@ -5159,7 +5813,10 @@ function adoptState(data) {
     ensureMufcFixtures();
     ensureRecoveredEvents();
     ensureAutumn26Events();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
+    // Only when there is something new to say. Three windows that each write back what they have just
+    // read keep setting each other off, and none of them gets to see the newest copy.
+    const text = JSON.stringify(S);
+    if (text !== localStorage.getItem(STORAGE_KEY)) localStorage.setItem(STORAGE_KEY, text);
     render();
   } finally {
     _applyingRemote = false;
@@ -5431,6 +6088,12 @@ document.addEventListener('visibilitychange', () => {
   else syncFlushBeacon();
 });
 window.addEventListener('pagehide', syncFlushBeacon);
+// Another window on this device saved. Follow it, or this one would later write its older copy over it.
+// It reads what is saved now, not what the event carries: with three open, that may already be out of date.
+window.addEventListener('storage', e => {
+  const now = localStorage.getItem(STORAGE_KEY);
+  if (e.key === STORAGE_KEY && now) adoptState(JSON.parse(now));
+});
 window.addEventListener('online', () => { syncDirty() ? cloudPush() : cloudPull(); });
 setInterval(() => {
   if (document.visibilityState === 'visible' && syncKey()) cloudPull();
